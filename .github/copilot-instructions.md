@@ -184,3 +184,7 @@ CHECK YOUR WORK
 
 - php artisan test must pass.
 - List all files you created, changed, or deleted, and anything you changed from the instructions, and why.
+  CURRENT STATE
+- Phase 0: project setup, Laravel with Breeze (Blade).
+- Phase 1: migrations, models, enums, seeders for the 10 tables. AuditLog, Transaction, and ChatMessage cannot be updated or deleted.
+- Phase 2: authentication. Guard "web" is for staff (users table), login at /login. Guard "client" is for clients (clients table), login at /client/login. No registration, no email verification, no password recovery, no delete account. Inactive accounts cannot log in. Middleware "role" checks the staff role name. Staff dashboard at /dashboard, client dashboard at /client/dashboard.
