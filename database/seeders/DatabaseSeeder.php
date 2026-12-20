@@ -2,24 +2,54 @@
 
 namespace Database\Seeders;
 
+use App\Enums\ClientStatus;
+use App\Enums\UserStatus;
+use App\Models\Client;
+use App\Models\Role;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        $this->call([
+            RoleSeeder::class,
+            AssetSeeder::class,
         ]);
+
+        $employeeRole = Role::where('name', 'Employee')->firstOrFail();
+        $ownerRole = Role::where('name', 'Office Owner')->firstOrFail();
+
+        User::updateOrCreate(
+            ['email' => 'owner@example.com'],
+            [
+                'role_id' => $ownerRole->id,
+                'full_name' => 'Test Office Owner',
+                'password' => 'password',
+                'status' => UserStatus::Active,
+            ],
+        );
+
+        $employee = User::updateOrCreate(
+            ['email' => 'employee@example.com'],
+            [
+                'role_id' => $employeeRole->id,
+                'full_name' => 'Test Employee',
+                'password' => 'password',
+                'status' => UserStatus::Active,
+            ],
+        );
+
+        Client::updateOrCreate(
+            ['email' => 'client@example.com'],
+            [
+                'full_name' => 'Test Client',
+                'phone' => '0000000000',
+                'password' => 'password',
+                'status' => ClientStatus::Active,
+                'created_by' => $employee->id,
+            ],
+        );
     }
 }
