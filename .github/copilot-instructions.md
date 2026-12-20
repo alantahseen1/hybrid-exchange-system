@@ -92,8 +92,8 @@ RULES
 
 15. Audit log: save the business actions (request sent, price sent, accepted, rejected, cancelled, completed, walk-in trade recorded, client created). Do not log failed validation or login and logout for now.
 
-Now reply with a short list of the rules as you understood them, and anything that still conflicts. 16. Manual balance entry: an employee or the office owner can add an amount of an asset to a client's balance (for example when a client brings 5,000 USD to store with the office). No new table is needed. The client_balances row is updated, and the action is saved in the audit log with the amount and the staff member who did it. Clients cannot change their own balance. Completed trades are the only other way a balance changes.
-Good.
+16. Manual balance entry: an employee or the office owner can add an amount of an asset to a client's balance (for example when a client brings 5,000 USD to store with the office). No new table is needed. The client_balances row is updated, and the action is saved in the audit log with the amount and the staff member who did it. Clients cannot change their own balance. Completed trades are the only other way a balance changes.
+    Good.
 
 17. Walk-in trades: the transaction has asset_id and counter_asset_id (for example USD and IQD). Payment is made in person, and no balance changes, because there is no client account.
 18. Cancellation: a client can cancel only their own request, and only before answering the price. After the client accepts, only staff can cancel, before completion. The accepted price and decision stay unchanged in the request, and only the status changes. Statuses: new, price_sent, accepted, rejected (client rejected the price), cancelled (client or staff cancelled), completed.
