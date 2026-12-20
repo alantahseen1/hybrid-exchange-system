@@ -35,4 +35,19 @@ return [
         ],
     ],
 
+    'realmarket' => [
+        'base_url' => env('REALMARKET_BASE_URL'),
+        'api_key' => env('REALMARKET_API_KEY'),
+        'timeout' => 10,
+        'retry_attempts' => 3,
+        'retry_delay_ms' => 200,
+    ],
+
+    'exchangerate' => [
+        'open_url' => env('EXCHANGERATE_OPEN_URL'),
+        'timeout' => 10,
+        'retry_attempts' => 3,
+        'retry_delay_ms' => 200,
+    ],
+
 ];

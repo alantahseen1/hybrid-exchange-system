@@ -188,3 +188,5 @@ CHECK YOUR WORK
 - Phase 0: project setup, Laravel with Breeze (Blade).
 - Phase 1: migrations, models, enums, seeders for the 10 tables. AuditLog, Transaction, and ChatMessage cannot be updated or deleted.
 - Phase 2: authentication. Guard "web" is for staff (users table), login at /login. Guard "client" is for clients (clients table), login at /client/login. No registration, no email verification, no password recovery, no delete account. Inactive accounts cannot log in. Middleware "role" checks the staff role name. Staff dashboard at /dashboard, client dashboard at /client/dashboard.
+- Phase 3: staff management (owner only, /staff), client management (employee and owner, /clients), manual balance entry (balance_added), AuditLogger service. Accounts are never deleted.
+- Phase 4: reference prices. Command prices:fetch (every 6 hours) saves IQD prices to exchange_rates from RealMarketAPI (gold, silver) and ExchangeRate-API (USD to IQD). Prices are display only. Keys are in .env.

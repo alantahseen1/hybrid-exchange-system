@@ -16,5 +16,9 @@
                 {{ __('Client login') }}
             </a>
         </div>
+
+        <div class="pt-4 text-left">
+            <x-reference-prices />
+        </div>
     </div>
 </x-guest-layout>

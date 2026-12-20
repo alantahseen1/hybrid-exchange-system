@@ -6,13 +6,14 @@
     </x-slot>
 
     <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto space-y-6 sm:px-6 lg:px-8">
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6 text-gray-900">
                     <p>{{ __('Welcome, :full_name', ['full_name' => $staff->full_name]) }}</p>
                     <p class="mt-2">{{ __('Role: :role', ['role' => $staff->role->name]) }}</p>
                 </div>
             </div>
+            <x-reference-prices />
         </div>
     </div>
 </x-app-layout>
