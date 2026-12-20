@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Enums\UserStatus;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -46,12 +47,18 @@ class LoginRequest extends FormRequest
     public function authenticate(): void
     {
         $this->ensureIsNotRateLimited();
+        $credentials = $this->only('email', 'password');
 
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+        if (! Auth::guard('web')->attempt(
+            [...$credentials, 'status' => UserStatus::Active->value],
+            $this->boolean('remember'),
+        )) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
-                'email' => trans('auth.failed'),
+                'email' => Auth::guard('web')->validate($credentials)
+                    ? __('Your account is inactive. Please contact the office owner.')
+                    : trans('auth.failed'),
             ]);
         }
 
@@ -90,14 +97,8 @@ class LoginRequest extends FormRequest
             return $this->throttleKey;
         }
 
-        $email = $this->input('email');
-
-        $user = is_string($email) && $email !== ''
-            ? Auth::getProvider()->retrieveByCredentials(['email' => $email])
-            : null;
-
-        return $this->throttleKey = $user
-            ? 'user:'.$user->getAuthIdentifier().'|'.$this->ip()
-            : Str::transliterate(Str::lower($this->string('email')).'|'.$this->ip());
+        return $this->throttleKey = 'staff:'.Str::transliterate(
+            Str::lower((string) $this->input('email')).'|'.$this->ip(),
+        );
     }
 }

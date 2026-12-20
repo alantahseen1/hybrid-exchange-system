@@ -149,3 +149,38 @@ CHECK YOUR WORK
 - php artisan migrate:fresh --seed must run with no errors.
 - List all files you created or changed, and the commands you ran.
 - Tell me anything you changed from the instructions, and why.
+  PHASE 2: Authentication. Follow .github/copilot-instructions.md. Do not add features that are not listed here.
+
+GOAL
+Two separate logins with Laravel Breeze (Blade): staff login (users table, guard "web") and client login (clients table, guard "client"). No business pages yet.
+
+TASKS
+
+1. Guards: add a "client" guard (session driver) and a "clients" provider (Eloquent, App\Models\Client) in config/auth.php. Keep the default "web" guard for staff (User).
+2. Staff login: keep Breeze's /login for staff. Add a separate client login at /client/login with its own controller, form request, and view (copy the Breeze style). Both have logout (POST).
+3. Remove self-registration: delete the Breeze register routes, controller, and view for staff. Do not create client registration. Accounts are created by staff in a later phase.
+4. Remove email verification and password reset (forgot password) routes, views, and links for now. Password recovery is not part of the first phases.
+5. Inactive accounts: a staff user or client with status "inactive" cannot log in (show a clear error message), and if an account becomes inactive while logged in, the next request logs it out. Implement this with the login attempt condition plus a middleware (for example EnsureAccountIsActive) applied to both guards.
+6. Role middleware: create middleware aliased "role" that checks the staff user's role name, for example role:Office Owner or role:Employee,Office Owner. Register the alias in bootstrap/app.php. Clients never pass this middleware.
+7. Separation: a logged-in client cannot open staff pages, and a logged-in staff user cannot open client pages. Use auth:web for staff routes and auth:client for client routes. Configure the redirects for guests and for already logged-in users in bootstrap/app.php so that each type goes to its own login or its own dashboard.
+8. Pages:
+    - Welcome page (/) with two buttons: Staff login and Client login.
+    - Staff dashboard (/dashboard): placeholder showing the staff full name and role name.
+    - Client dashboard (/client/dashboard): placeholder showing the client full name.
+    - Each has its own simple navigation layout with the logout button. Copy and adapt the Breeze layout for clients.
+9. Breeze uses the column "name". Replace every use with full_name (navigation, profile, dashboard, factories, tests).
+10. Staff profile page: keep Breeze's profile page only for editing full_name, email, and password. Remove the "delete account" section and its route (accounts must not be deleted). Do not create a client profile page yet.
+11. No audit logging for login and logout (decided).
+12. Tests: update or remove Breeze's generated tests that no longer apply (registration, email verification, password reset, delete account). Write feature tests for: staff login success; client login success; inactive staff cannot log in; inactive client cannot log in; a client cannot open /dashboard; a staff user cannot open /client/dashboard; a guest is redirected to the right login page; the role middleware blocks an Employee from a route that needs Office Owner (use a temporary route inside the test). php artisan test must pass.
+
+RULES
+
+- Passwords are hashed. The column is "password".
+- Use the seeded test accounts from DatabaseSeeder (password "password", development only).
+- Do not change the database tables or models, except what is needed for authentication.
+- Do not use any new package.
+
+CHECK YOUR WORK
+
+- php artisan test must pass.
+- List all files you created, changed, or deleted, and anything you changed from the instructions, and why.
