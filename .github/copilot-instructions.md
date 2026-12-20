@@ -98,3 +98,54 @@ RULES
 17. Walk-in trades: the transaction has asset_id and counter_asset_id (for example USD and IQD). Payment is made in person, and no balance changes, because there is no client account.
 18. Cancellation: a client can cancel only their own request, and only before answering the price. After the client accepts, only staff can cancel, before completion. The accepted price and decision stay unchanged in the request, and only the status changes. Statuses: new, price_sent, accepted, rejected (client rejected the price), cancelled (client or staff cancelled), completed.
 19. Manual balance entry: only a positive amount, only for an active client, by an Employee or Office Owner. Reducing a balance is not allowed (future work). A short note is optional and goes in audit_logs.details. The audit action name is balance_added.
+    PHASE 1: Database layer only. Follow .github/copilot-instructions.md.
+
+Create the migrations, Eloquent models, relationships, and seeders for the 10 tables. Do NOT create controllers, routes, views, or business logic. Do NOT change the Breeze login and register pages yet (they will be changed in Phase 2, so the default register page may break, and that is fine).
+
+NAMING RULES
+
+- In Laravel the password column is named "password" (not password_hash), because Breeze needs it. Same meaning.
+- users has full_name (instead of Breeze's default "name"). Edit the default users migration, do not create a second users table. Remove columns we do not use (email_verified_at can stay only if Breeze needs it; remember_token stays).
+- Keep Breeze's other default tables (password_reset_tokens, sessions, cache, jobs) as they are.
+
+TABLES (migration order must respect foreign keys; roles must exist before users)
+
+1. roles: id, name (unique)
+2. users (staff only): id, role_id (FK roles), full_name, email (unique), password, status (active/inactive, default active), remember_token, timestamps
+3. clients: id, full_name, phone, email (unique), password, address (nullable), status (active/inactive, default active), created_by (FK users), remember_token, timestamps
+4. assets: id, name, code (unique), asset_type (currency/gold/silver), purity (nullable small integer: 24, 21, 18 for gold; 999, 925 for silver), unit (currency/gram)
+5. exchange_rates: id, asset_id (FK assets), price, fetched_at
+6. client_balances: id, client_id (FK clients), asset_id (FK assets), amount, updated_at; unique (client_id, asset_id)
+7. trade_requests: id, client_id (FK clients), trade_type (buy/sell), asset_id (FK assets), counter_asset_id (FK assets), quantity, reference_price, bazaar_price (nullable), price_entered_by (nullable FK users), price_sent_at (nullable), client_decision (pending/accepted/rejected, default pending), decision_at (nullable), status (new, price_sent, accepted, rejected, cancelled, completed; default new), timestamps
+8. chat_messages: id, trade_request_id (FK), sender_type (client/staff), sender_id, message_text, is_price_message (boolean, default false), sent_at
+9. transactions: id, trade_request_id (nullable FK, unique), client_id (nullable FK), trade_type (buy/sell), asset_id (FK), counter_asset_id (FK), quantity, agreed_price, total_amount, executed_by (FK users), created_at
+10. audit_logs: id, actor_type (client/staff), actor_id, action, entity_type (trade_request/transaction/client_balance), entity_id, details (nullable text), created_at
+
+COLUMN RULES
+
+- quantity, amount, prices, and total_amount use decimal(20,4). Never float.
+- All foreign keys use restrictOnDelete (no cascade delete), because records must not disappear.
+- Add indexes: trade_requests (client_id, status), chat_messages (trade_request_id), audit_logs (actor_type, actor_id) and (entity_type, entity_id).
+- audit_logs and transactions have only created_at (no updated_at).
+
+MODELS
+
+- Create one model for each table, with $fillable, casts (decimals as strings or decimal casts, dates as datetime), and $hidden for password and remember_token.
+- Use PHP backed enums in app/Enums for the fixed values (trade type, trade request status, client decision, user and client status, asset type, sender/actor type, audit action names if you define them).
+- User model: belongsTo Role. Client model must extend Illuminate\Foundation\Auth\User (Authenticatable) because clients log in later with a separate guard; Client belongsTo User (creator), hasMany balances, trade requests, transactions.
+- TradeRequest and Transaction: asset() and counterAsset() both belong to Asset; TradeRequest belongsTo Client, belongsTo User as priceEnteredBy, hasMany ChatMessage, hasOne Transaction. Transaction belongsTo TradeRequest (nullable), Client (nullable), User as executedBy.
+- ChatMessage and AuditLog use a morphTo relation (sender for chat, actor for audit, entity for audit) with the enforced morph map: staff => User, client => Client, trade_request => TradeRequest, transaction => Transaction, client_balance => ClientBalance. Register the morph map in AppServiceProvider.
+- Immutability: AuditLog, Transaction, and ChatMessage must throw an exception on update and on delete (use model events). TradeRequest status can change, but a completed transaction cannot.
+
+SEEDERS (development only)
+
+- RoleSeeder: Employee, Office Owner
+- AssetSeeder: US Dollar (USD), Iraqi Dinar (IQD), Gold 24K, Gold 21K, Gold 18K, Silver 999, Silver 925 (gold and silver unit is gram, currency unit is currency)
+- One test Office Owner, one test Employee, and one test client with the password "password" (development only)
+- Update UserFactory and DatabaseSeeder so they use full_name and role_id and do not fail.
+
+CHECK YOUR WORK
+
+- php artisan migrate:fresh --seed must run with no errors.
+- List all files you created or changed, and the commands you ran.
+- Tell me anything you changed from the instructions, and why.
