@@ -58,3 +58,43 @@ RULES
 - Staff log in through users, clients log in through clients (two separate login tables).
 - Breeze creates the default users table and login; we will change it to match our users table and add a separate login for clients later.
 - I will give you the work phase by phase.
+
+1. counter_asset_id: the asset used to pay for the trade (for example IQD or USD). asset_id is the asset being bought or sold. The supervisor may remove counter_asset_id later, but keep it for now.
+
+2. Balances: update both balances automatically when the transaction is completed, inside one database transaction.
+
+- Buy: asset balance goes up by quantity, counter asset balance goes down by total_amount.
+- Sell: asset balance goes down by quantity, counter asset balance goes up by total_amount.
+
+3. Price acceptance: show the client the unit price and the total amount. The client accepts or rejects the exact price and total.
+
+4. Cancel and expiry: no automatic expiry for now (it is future work). A client can cancel their own request before answering the price. Staff can also cancel a request before it is completed. A rejected request is closed, and the client can send a new request. Every cancel is saved in the audit log.
+
+5. Client requests: all trade requests belong to a client with an account. Walk-in trades are recorded only by employees, with an empty client_id and trade_request_id.
+
+6. Sufficient balance: before completing a trade, check that the client has enough of the asset or counter asset that goes out. If not, the trade is not completed.
+
+7. Total: total_amount = quantity x agreed_price, in the unit of the counter asset. No other conversion.
+
+8. Immutable records: audit_logs, completed transactions, accepted prices, and chat messages must not be edited or deleted.
+
+9. API prices: they are for display only. If the API fails, show the last saved price with its fetched_at time. Never use API prices to complete a trade. Each purity (for example Gold 21K, Gold 24K) is a separate row in assets.
+
+10. Roles: the names are exactly Employee and Office Owner. One staff user has one role. Office Owner has all employee access plus audit log and user management.
+
+11. Client status: active or inactive. An inactive client cannot log in or send requests. Same for staff users.
+
+12. Login: email is unique in users and unique in clients. Phone is not unique. Password recovery for clients is not part of the first phases.
+
+13. Access: staff (Employee and Office Owner) can view and search all clients. Only the Office Owner can view the audit log.
+
+14. Chat: only for trade requests. Messages cannot be edited or deleted.
+
+15. Audit log: save the business actions (request sent, price sent, accepted, rejected, cancelled, completed, walk-in trade recorded, client created). Do not log failed validation or login and logout for now.
+
+Now reply with a short list of the rules as you understood them, and anything that still conflicts. 16. Manual balance entry: an employee or the office owner can add an amount of an asset to a client's balance (for example when a client brings 5,000 USD to store with the office). No new table is needed. The client_balances row is updated, and the action is saved in the audit log with the amount and the staff member who did it. Clients cannot change their own balance. Completed trades are the only other way a balance changes.
+Good.
+
+17. Walk-in trades: the transaction has asset_id and counter_asset_id (for example USD and IQD). Payment is made in person, and no balance changes, because there is no client account.
+18. Cancellation: a client can cancel only their own request, and only before answering the price. After the client accepts, only staff can cancel, before completion. The accepted price and decision stay unchanged in the request, and only the status changes. Statuses: new, price_sent, accepted, rejected (client rejected the price), cancelled (client or staff cancelled), completed.
+19. Manual balance entry: only a positive amount, only for an active client, by an Employee or Office Owner. Reducing a balance is not allowed (future work). A short note is optional and goes in audit_logs.details. The audit action name is balance_added.
