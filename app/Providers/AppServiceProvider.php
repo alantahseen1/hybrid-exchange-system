@@ -31,6 +31,7 @@ class AppServiceProvider extends ServiceProvider
             'trade_request' => TradeRequest::class,
             'transaction' => Transaction::class,
             'client_balance' => ClientBalance::class,
+            'client' => Client::class,
         ]);
     }
 }
