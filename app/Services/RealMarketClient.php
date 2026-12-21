@@ -6,6 +6,7 @@ use App\Support\DecimalNumber;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use JsonException;
 
@@ -24,14 +25,15 @@ class RealMarketClient
             $response = Http::acceptJson()
                 ->timeout((int) config('services.realmarket.timeout', 10))
                 ->retry(
-                    (int) config('services.realmarket.retry_attempts', 3),
-                    (int) config('services.realmarket.retry_delay_ms', 200),
-                    static fn ($exception): bool => ! (
+                    (int) config('services.realmarket.retry_attempts', 2),
+                    (int) config('services.realmarket.retry_delay_ms', 1000),
+                    static fn ($exception): bool => ! $exception instanceof ReferencePriceException && ! (
                         $exception instanceof RequestException
                         && in_array($exception->response->status(), [401, 429], true)
                     ),
                     throw: false,
                 )
+                ->beforeSending(fn () => $this->countRequest())
                 ->get(rtrim($baseUrl, '/').'/price', [
                     'apiKey' => $apiKey,
                     'symbolCode' => $symbolCode,
@@ -64,6 +66,19 @@ class RealMarketClient
         }
 
         return $closePrice;
+    }
+
+    /**
+     * Runs before every attempt, including retries, so the monthly limit of the plan is never passed.
+     */
+    private function countRequest(): void
+    {
+        $key = 'realmarket-requests-'.now()->format('Y-m');
+        Cache::add($key, 0, now()->addDays(32));
+
+        if (Cache::increment($key) > (int) config('services.realmarket.monthly_limit')) {
+            throw new ReferencePriceException(null, 'monthly_limit_reached');
+        }
     }
 
     private function errorCode(Response $response): string

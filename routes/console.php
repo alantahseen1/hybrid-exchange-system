@@ -8,4 +8,7 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-Schedule::command('prices:fetch')->everySixHours();
+// Gold and silver: 2 RealMarketAPI requests per run. A 31-day month uses at most 4,480 of the 5,000 free requests.
+// The metal markets are closed on weekends (UTC), so requests are saved for the working days.
+Schedule::command('prices:fetch')->everyFifteenMinutes()->weekdays();
+Schedule::command('prices:fetch')->everySixHours()->weekends();

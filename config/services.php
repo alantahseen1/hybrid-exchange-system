@@ -39,15 +39,17 @@ return [
         'base_url' => env('REALMARKET_BASE_URL'),
         'api_key' => env('REALMARKET_API_KEY'),
         'timeout' => 10,
-        'retry_attempts' => 3,
-        'retry_delay_ms' => 200,
+        'retry_attempts' => 2,
+        'retry_delay_ms' => 1000,
+        // The free plan allows 5,000 requests per month. Retries count too, so stop a little earlier.
+        'monthly_limit' => 4900,
     ],
 
     'exchangerate' => [
         'open_url' => env('EXCHANGERATE_OPEN_URL'),
         'timeout' => 10,
-        'retry_attempts' => 3,
-        'retry_delay_ms' => 200,
+        'retry_attempts' => 2,
+        'retry_delay_ms' => 1000,
     ],
 
 ];

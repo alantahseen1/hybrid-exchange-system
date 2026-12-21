@@ -6,9 +6,13 @@ use App\Models\Asset;
 use App\Models\Client;
 use App\Models\ExchangeRate;
 use App\Models\User;
+use Cron\CronExpression;
 use Database\Seeders\AssetSeeder;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -209,6 +213,67 @@ class ReferencePricesTest extends TestCase
         $this->get('/')
             ->assertSee('1,851.8519 IQD')
             ->assertDontSee('1,450.5 IQD');
+    }
+
+    public function test_a_recent_dollar_rate_is_used_again_and_fetched_after_six_hours(): void
+    {
+        $this->fakeSuccessfulApis();
+        $this->artisan('prices:fetch')->expectsOutput('Saved 6 reference prices.');
+        Http::assertSentCount(3);
+
+        $this->travel(15)->minutes();
+        $this->artisan('prices:fetch')->expectsOutput('Saved 5 reference prices.');
+        Http::assertSentCount(5);
+
+        $this->travel(6)->hours();
+        $this->artisan('prices:fetch')->expectsOutput('Saved 6 reference prices.');
+        Http::assertSentCount(8);
+    }
+
+    public function test_requests_stop_at_the_monthly_limit_and_start_again_next_month(): void
+    {
+        config(['services.realmarket.monthly_limit' => 3]);
+        $this->travelTo('2026-12-22 10:00:00');
+        $this->fakeSuccessfulApis();
+
+        $this->artisan('prices:fetch')->assertExitCode(0);
+        $this->artisan('prices:fetch')
+            ->expectsOutputToContain('monthly_limit_reached')
+            ->assertExitCode(1);
+        $this->assertCount(3, Http::recorded(fn (Request $request): bool => str_contains($request->url(), 'realmarket.test')));
+        $this->assertSame(6, ExchangeRate::query()->count());
+
+        $this->travelTo('2027-01-01 00:00:00');
+        $this->artisan('prices:fetch')->assertExitCode(0);
+    }
+
+    public function test_a_retry_counts_as_a_request(): void
+    {
+        config(['services.realmarket.retry_delay_ms' => 0]);
+        Http::fake([
+            'exchange.test/*' => Http::response(['result' => 'success', 'rates' => ['IQD' => 1000]]),
+            'realmarket.test/*' => Http::response([], 500),
+        ]);
+
+        $this->artisan('prices:fetch')->assertExitCode(1);
+
+        Http::assertSentCount(3);
+        $this->assertSame(2, (int) Cache::get('realmarket-requests-'.now()->format('Y-m')));
+    }
+
+    public function test_the_schedule_stays_inside_the_monthly_plan(): void
+    {
+        $events = collect(app(Schedule::class)->events())
+            ->filter(fn ($event): bool => str_contains((string) $event->command, 'prices:fetch'));
+        $this->assertCount(2, $events);
+
+        // March 2027 has 31 days and the largest possible number of working days, 23.
+        $runs = 0;
+        for ($time = Carbon::parse('2027-03-01'); $time->month === 3; $time = $time->addMinutes(15)) {
+            $runs += $events->filter(fn ($event): bool => (new CronExpression($event->expression))->isDue($time))->count();
+        }
+
+        $this->assertSame(4480, $runs * 2);
     }
 
     private function fakeSuccessfulApis(): void

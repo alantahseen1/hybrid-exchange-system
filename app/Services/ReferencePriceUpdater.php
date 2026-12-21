@@ -21,6 +21,8 @@ class ReferencePriceUpdater
 
     private const int SILVER_BASE_PURITY = 999;
 
+    private const int USD_RATE_HOURS = 6;
+
     private const string MAX_DECIMAL_VALUE = '9999999999999999.9999';
 
     public function __construct(
@@ -54,7 +56,14 @@ class ReferencePriceUpdater
             throw new ReferencePriceException(null, 'asset_configuration_error');
         }
 
-        $usdToIqd = $this->exchangeRateClient->usdToIqd();
+        // The dollar rate changes only once a day, so a recent saved rate is used again and keeps its own time.
+        $savedUsdToIqd = ExchangeRate::query()
+            ->where('asset_id', $usd->id)
+            ->where('fetched_at', '>', now()->subHours(self::USD_RATE_HOURS))
+            ->latest('fetched_at')
+            ->latest('id')
+            ->value('price');
+        $usdToIqd = $savedUsdToIqd ?? $this->exchangeRateClient->usdToIqd();
         $goldClosePrice = $this->realMarketClient->closePrice('XAUUSD');
         $silverClosePrice = $this->realMarketClient->closePrice('XAGUSD');
 
@@ -70,7 +79,7 @@ class ReferencePriceUpdater
         );
 
         $prices = [
-            [$usd, $usdToIqd],
+            ...($savedUsdToIqd === null ? [[$usd, $usdToIqd]] : []),
             ...$this->pricesForPurities($goldAssets, $gold24Price, (string) $goldBase->purity),
             ...$this->pricesForPurities($silverAssets, $silver999Price, (string) $silverBase->purity),
         ];

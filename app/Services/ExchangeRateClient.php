@@ -22,8 +22,8 @@ class ExchangeRateClient
             $response = Http::acceptJson()
                 ->timeout((int) config('services.exchangerate.timeout', 10))
                 ->retry(
-                    (int) config('services.exchangerate.retry_attempts', 3),
-                    (int) config('services.exchangerate.retry_delay_ms', 200),
+                    (int) config('services.exchangerate.retry_attempts', 2),
+                    (int) config('services.exchangerate.retry_delay_ms', 1000),
                     static fn ($exception): bool => ! (
                         $exception instanceof RequestException
                         && in_array($exception->response->status(), [401, 429], true)

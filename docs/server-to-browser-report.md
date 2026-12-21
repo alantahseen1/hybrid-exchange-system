@@ -59,7 +59,7 @@ Requests counted in Chrome during 31 quiet seconds:
 
 ## 4. Less work for each request
 
-- **Reference prices are kept in a cache.** They change only every 6 hours, so the server does not read them again for every visitor. The cache is cleared when new prices arrive and lasts 10 minutes at most.
+- **Reference prices are kept in a cache.** They change at most every 15 minutes, so the server does not read them again for every visitor. The cache is cleared when new prices arrive and lasts 10 minutes at most.
 - **Pages need fewer database queries.** An empty chat check went from 5 to 4, the client dashboard from 6 to 5, and on repeat visits the welcome page from 4 to 3 and the staff dashboard from 5 to 4.
 
 ## 5. Faster database
