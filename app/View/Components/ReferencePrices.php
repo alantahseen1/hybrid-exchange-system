@@ -8,7 +8,6 @@ use App\Models\Asset;
 use App\Models\ExchangeRate;
 use App\Support\AmountFormatter;
 use Illuminate\Contracts\View\View;
-use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\View\Component;
@@ -41,22 +40,17 @@ class ReferencePrices extends Component
         // Reference prices are always in IQD.
         $iqd = new Asset(['code' => 'IQD', 'unit' => AssetUnit::Currency]);
 
-        return ExchangeRate::query()
-            ->with('asset')
-            ->whereNotExists(function (QueryBuilder $query): void {
-                $query->selectRaw('1')
-                    ->from('exchange_rates as newer')
-                    ->whereColumn('newer.asset_id', 'exchange_rates.asset_id')
-                    ->where(function (QueryBuilder $query): void {
-                        $query->whereColumn('newer.fetched_at', '>', 'exchange_rates.fetched_at')
-                            ->orWhere(function (QueryBuilder $query): void {
-                                $query->whereColumn('newer.fetched_at', '=', 'exchange_rates.fetched_at')
-                                    ->whereColumn('newer.id', '>', 'exchange_rates.id');
-                            });
-                    });
-            })
-            ->orderBy('asset_id')
+        // One small indexed query for each asset stays fast, however many old prices are saved.
+        return Asset::query()
+            ->orderBy('id')
             ->get()
+            ->map(fn (Asset $asset): ?ExchangeRate => $asset->exchangeRates()
+                ->latest('fetched_at')
+                ->latest('id')
+                ->first()
+                ?->setRelation('asset', $asset))
+            ->filter()
+            ->values()
             ->map(fn (ExchangeRate $rate): array => [
                 'asset_name' => $rate->asset->name,
                 'price' => AmountFormatter::amount($rate->price, $iqd),

@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\TradeRequestStatus;
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\ClientTradeRequestChatController;
 use App\Http\Controllers\ClientTradeRequestController;
@@ -23,6 +24,7 @@ Route::get('/dashboard', function () {
         'staff' => request()->user('web'),
         'openRequests' => TradeRequest::query()->toBase()
             ->selectRaw('status, count(*) as total')
+            ->whereIn('status', [TradeRequestStatus::New, TradeRequestStatus::PriceSent, TradeRequestStatus::Accepted])
             ->groupBy('status')
             ->pluck('total', 'status'),
     ]);
