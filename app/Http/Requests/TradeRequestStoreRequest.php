@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Enums\AssetType;
 use App\Enums\TradeType;
+use App\Models\Asset;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -30,7 +31,31 @@ class TradeRequestStoreRequest extends FormRequest
                     fn ($query) => $query->where('asset_type', AssetType::Currency->value),
                 ),
             ],
-            'quantity' => ['required', 'numeric', 'gt:0', 'lte:1000000', 'decimal:0,4'],
+            'quantity' => [
+                'required',
+                'numeric',
+                'gt:0',
+                Rule::when(
+                    $this->isIqdAsset(),
+                    ['lte:1000000000'],
+                    ['lte:1000000'],
+                ),
+                'decimal:0,4',
+            ],
         ];
+    }
+
+    private function isIqdAsset(): bool
+    {
+        $assetId = $this->input('asset_id');
+
+        if (! is_int($assetId) && ! is_string($assetId)) {
+            return false;
+        }
+
+        return Asset::query()
+            ->whereKey($assetId)
+            ->where('code', 'IQD')
+            ->exists();
     }
 }

@@ -136,6 +136,52 @@ class TradeRequestsTest extends TestCase
         $this->assertDatabaseCount('audit_logs', 0);
     }
 
+    public function test_quantity_limit_depends_on_the_selected_asset(): void
+    {
+        $client = Client::factory()->create();
+        $gold = Asset::query()->where('code', 'GOLD21K')->firstOrFail();
+        $usd = Asset::query()->where('code', 'USD')->firstOrFail();
+        $iqd = Asset::query()->where('code', 'IQD')->firstOrFail();
+        $this->savePrice($gold, '2100.0000');
+        $this->savePrice($usd, '1500.0000');
+
+        $this->actingAs($client, 'client');
+
+        $this->post(route('client.trade-requests.store'), [
+            'trade_type' => 'buy',
+            'asset_id' => $gold->id,
+            'counter_asset_id' => $iqd->id,
+            'quantity' => '1000000',
+        ])->assertRedirect();
+
+        $this->from(route('client.trade-requests.create'))
+            ->post(route('client.trade-requests.store'), [
+                'trade_type' => 'buy',
+                'asset_id' => $gold->id,
+                'counter_asset_id' => $iqd->id,
+                'quantity' => '1000000.0001',
+            ])
+            ->assertSessionHasErrors('quantity');
+
+        $this->post(route('client.trade-requests.store'), [
+            'trade_type' => 'buy',
+            'asset_id' => $iqd->id,
+            'counter_asset_id' => $usd->id,
+            'quantity' => '1000000000',
+        ])->assertRedirect();
+
+        $this->from(route('client.trade-requests.create'))
+            ->post(route('client.trade-requests.store'), [
+                'trade_type' => 'buy',
+                'asset_id' => $iqd->id,
+                'counter_asset_id' => $usd->id,
+                'quantity' => '1000000000.0001',
+            ])
+            ->assertSessionHasErrors('quantity');
+
+        $this->assertDatabaseCount('trade_requests', 2);
+    }
+
     public function test_inactive_client_cannot_create_a_request(): void
     {
         $client = Client::factory()->create(['status' => ClientStatus::Inactive]);
