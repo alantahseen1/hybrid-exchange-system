@@ -2,12 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AssetType;
 use App\Enums\AuditAction;
 use App\Enums\TradeRequestStatus;
+use App\Http\Requests\BazaarPriceStoreRequest;
 use App\Http\Requests\TradeRequestIndexRequest;
+use App\Models\ChatMessage;
 use App\Models\TradeRequest;
 use App\Models\User;
 use App\Services\AuditLogger;
+use App\Support\DecimalNumber;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -42,9 +46,97 @@ class StaffTradeRequestController extends Controller
 
     public function show(TradeRequest $tradeRequest): View
     {
-        $tradeRequest->load(['client', 'asset', 'counterAsset', 'priceEnteredBy']);
+        $tradeRequest->load([
+            'client',
+            'asset',
+            'counterAsset',
+            'priceEnteredBy',
+            'chatMessages' => fn ($query) => $query->with('sender')->orderBy('id'),
+        ]);
 
-        return view('trade-requests.show', compact('tradeRequest'));
+        $priceTotal = $this->priceTotal($tradeRequest);
+
+        return view('trade-requests.show', compact('tradeRequest', 'priceTotal'));
+    }
+
+    public function sendPrice(BazaarPriceStoreRequest $request, TradeRequest $tradeRequest): RedirectResponse
+    {
+        $staff = Auth::guard('web')->user();
+        abort_unless($staff instanceof User, 403);
+
+        $data = $request->validated();
+
+        DB::transaction(function () use ($tradeRequest, $staff, $data): void {
+            $lockedRequest = TradeRequest::query()
+                ->lockForUpdate()
+                ->findOrFail($tradeRequest->id);
+
+            if ($lockedRequest->status !== TradeRequestStatus::New) {
+                throw ValidationException::withMessages([
+                    'bazaar_price' => __('A bazaar price can only be sent once while the request is new.'),
+                ]);
+            }
+
+            $total = DecimalNumber::multiplyAndRound(
+                $lockedRequest->quantity,
+                $data['bazaar_price'],
+            );
+
+            if ($total === null) {
+                throw ValidationException::withMessages([
+                    'bazaar_price' => __('The bazaar price is invalid.'),
+                ]);
+            }
+
+            $timestamp = now();
+            $lockedRequest->update([
+                'bazaar_price' => $data['bazaar_price'],
+                'price_entered_by' => $staff->id,
+                'price_sent_at' => $timestamp,
+                'status' => TradeRequestStatus::PriceSent,
+            ]);
+            $lockedRequest->load(['asset', 'counterAsset']);
+
+            $formattedPrice = DecimalNumber::formatWithThousands($data['bazaar_price']);
+            $formattedTotal = DecimalNumber::formatWithThousands($total);
+            $formattedQuantity = DecimalNumber::formatWithThousands($lockedRequest->quantity);
+
+            if ($formattedPrice === null || $formattedTotal === null || $formattedQuantity === null) {
+                throw ValidationException::withMessages([
+                    'bazaar_price' => __('The bazaar price is invalid.'),
+                ]);
+            }
+
+            $unit = $lockedRequest->asset->asset_type === AssetType::Currency
+                ? 'currency unit'
+                : 'gram';
+            $quantityUnit = $formattedQuantity === '1' ? $unit : $unit.'s';
+            $counterCode = $lockedRequest->counterAsset->code;
+            $messageText = 'The bazaar price now is '.$formattedPrice.' '.$counterCode
+                .' per 1 '.$unit.'. Total for '.$formattedQuantity.' '.$quantityUnit
+                .': '.$formattedTotal.' '.$counterCode.'.';
+
+            $message = new ChatMessage([
+                'trade_request_id' => $lockedRequest->id,
+                'message_text' => $messageText,
+                'is_price_message' => true,
+                'sent_at' => $timestamp,
+            ]);
+            $message->sender()->associate($staff);
+            $message->save();
+
+            $this->auditLogger->log(
+                $staff,
+                AuditAction::PriceSent,
+                $lockedRequest,
+                'Bazaar price '.$formattedPrice.' '.$counterCode
+                    .' per unit; total '.$formattedTotal.' '.$counterCode.'.',
+            );
+        });
+
+        return redirect()
+            ->route('trade-requests.show', $tradeRequest)
+            ->with('success', __('Bazaar price sent.'));
     }
 
     public function cancel(TradeRequest $tradeRequest): RedirectResponse
@@ -79,5 +171,19 @@ class StaffTradeRequestController extends Controller
         return redirect()
             ->route('trade-requests.show', $tradeRequest)
             ->with('success', __('Trade request cancelled.'));
+    }
+
+    private function priceTotal(TradeRequest $tradeRequest): ?string
+    {
+        if ($tradeRequest->bazaar_price === null) {
+            return null;
+        }
+
+        $total = DecimalNumber::multiplyAndRound(
+            $tradeRequest->quantity,
+            $tradeRequest->bazaar_price,
+        );
+
+        return $total === null ? null : DecimalNumber::formatWithThousands($total);
     }
 }

@@ -7,12 +7,14 @@ use App\Enums\AuditAction;
 use App\Enums\ClientDecision;
 use App\Enums\TradeRequestStatus;
 use App\Enums\TradeType;
+use App\Http\Requests\TradeRequestAnswerRequest;
 use App\Http\Requests\TradeRequestStoreRequest;
 use App\Models\Asset;
 use App\Models\Client;
 use App\Models\TradeRequest;
 use App\Services\AuditLogger;
 use App\Services\ReferencePriceResolver;
+use App\Support\DecimalNumber;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
@@ -108,9 +110,24 @@ class ClientTradeRequestController extends Controller
         abort_unless($client instanceof Client, 403);
         abort_unless($tradeRequest->client_id === $client->id, 404);
 
-        $tradeRequest->load(['asset', 'counterAsset']);
+        $tradeRequest->load([
+            'asset',
+            'counterAsset',
+            'chatMessages' => fn ($query) => $query->with('sender')->orderBy('id'),
+        ]);
+        $priceTotal = $this->priceTotal($tradeRequest);
 
-        return view('client.trade-requests.show', compact('tradeRequest'));
+        return view('client.trade-requests.show', compact('tradeRequest', 'priceTotal'));
+    }
+
+    public function accept(TradeRequestAnswerRequest $request, TradeRequest $tradeRequest): RedirectResponse
+    {
+        return $this->answer($tradeRequest, ClientDecision::Accepted);
+    }
+
+    public function reject(TradeRequestAnswerRequest $request, TradeRequest $tradeRequest): RedirectResponse
+    {
+        return $this->answer($tradeRequest, ClientDecision::Rejected);
     }
 
     public function cancel(TradeRequest $tradeRequest): RedirectResponse
@@ -148,5 +165,69 @@ class ClientTradeRequestController extends Controller
         return redirect()
             ->route('client.trade-requests.show', $tradeRequest)
             ->with('success', __('Trade request cancelled.'));
+    }
+
+    private function answer(TradeRequest $tradeRequest, ClientDecision $decision): RedirectResponse
+    {
+        $client = Auth::guard('client')->user();
+        abort_unless($client instanceof Client, 403);
+        abort_unless($tradeRequest->client_id === $client->id, 404);
+
+        DB::transaction(function () use ($tradeRequest, $client, $decision): void {
+            $lockedRequest = TradeRequest::query()
+                ->lockForUpdate()
+                ->findOrFail($tradeRequest->id);
+
+            if (
+                $lockedRequest->status !== TradeRequestStatus::PriceSent
+                || $lockedRequest->client_decision !== ClientDecision::Pending
+            ) {
+                throw ValidationException::withMessages([
+                    'status' => __('The price can no longer be accepted or rejected.'),
+                ]);
+            }
+
+            $timestamp = now();
+            $lockedRequest->update([
+                'client_decision' => $decision,
+                'decision_at' => $timestamp,
+                'status' => $decision === ClientDecision::Accepted
+                    ? TradeRequestStatus::Accepted
+                    : TradeRequestStatus::Rejected,
+            ]);
+
+            $this->auditLogger->log(
+                $client,
+                $decision === ClientDecision::Accepted
+                    ? AuditAction::Accepted
+                    : AuditAction::Rejected,
+                $lockedRequest,
+                $decision === ClientDecision::Accepted
+                    ? 'Client accepted the bazaar price.'
+                    : 'Client rejected the bazaar price.',
+            );
+        });
+
+        $message = $decision === ClientDecision::Accepted
+            ? __('You accepted the price. The office will complete the trade.')
+            : __('You rejected the price. You can send a new request.');
+
+        return redirect()
+            ->route('client.trade-requests.show', $tradeRequest)
+            ->with('success', $message);
+    }
+
+    private function priceTotal(TradeRequest $tradeRequest): ?string
+    {
+        if ($tradeRequest->bazaar_price === null) {
+            return null;
+        }
+
+        $total = DecimalNumber::multiplyAndRound(
+            $tradeRequest->quantity,
+            $tradeRequest->bazaar_price,
+        );
+
+        return $total === null ? null : DecimalNumber::formatWithThousands($total);
     }
 }

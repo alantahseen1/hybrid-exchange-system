@@ -1,9 +1,11 @@
 <?php
 
 use App\Http\Controllers\ClientController;
+use App\Http\Controllers\ClientTradeRequestChatController;
 use App\Http\Controllers\ClientTradeRequestController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StaffController;
+use App\Http\Controllers\StaffTradeRequestChatController;
 use App\Http\Controllers\StaffTradeRequestController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -53,7 +55,12 @@ Route::middleware(['auth:web', 'account.active:web'])->group(function () {
         ->group(function () {
             Route::get('/', 'index')->name('index');
             Route::get('/{tradeRequest}', 'show')->name('show');
+            Route::post('/{tradeRequest}/price', 'sendPrice')->name('price.store');
             Route::post('/{tradeRequest}/cancel', 'cancel')->name('cancel');
+            Route::post('/{tradeRequest}/messages', [StaffTradeRequestChatController::class, 'store'])
+                ->name('messages.store');
+            Route::get('/{tradeRequest}/messages', [StaffTradeRequestChatController::class, 'poll'])
+                ->name('messages.poll');
         });
 });
 
@@ -66,7 +73,13 @@ Route::middleware(['auth:client', 'account.active:client'])
         Route::get('/create', 'create')->name('create');
         Route::post('/', 'store')->name('store');
         Route::get('/{tradeRequest}', 'show')->name('show');
+        Route::post('/{tradeRequest}/accept', 'accept')->name('accept');
+        Route::post('/{tradeRequest}/reject', 'reject')->name('reject');
         Route::post('/{tradeRequest}/cancel', 'cancel')->name('cancel');
+        Route::post('/{tradeRequest}/messages', [ClientTradeRequestChatController::class, 'store'])
+            ->name('messages.store');
+        Route::get('/{tradeRequest}/messages', [ClientTradeRequestChatController::class, 'poll'])
+            ->name('messages.poll');
     });
 
 require __DIR__.'/auth.php';
