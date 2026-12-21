@@ -37,7 +37,6 @@ class ClientTradeRequestChatController extends Controller
         abort_unless($client instanceof Client, 403);
         abort_unless($tradeRequest->client_id === $client->id, 404);
 
-        $tradeRequest->refresh();
         $messages = $this->chatService->messagesAfter(
             $tradeRequest,
             (int) ($request->validated('after_id') ?? 0),

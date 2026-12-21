@@ -9,6 +9,7 @@ use App\Models\User;
 use Database\Seeders\AssetSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Tests\TestCase;
@@ -184,6 +185,30 @@ class ReferencePricesTest extends TestCase
             ->assertSee('1,500')
             ->assertSee('Reference prices only. Trades use the real local bazaar price confirmed by the office.')
             ->assertSee('Gold and silver markets close on weekends and holidays, so the last price may be from the previous trading day.');
+    }
+
+    public function test_prices_are_cached_and_a_new_fetch_shows_the_new_prices(): void
+    {
+        ExchangeRate::query()->create([
+            'asset_id' => Asset::query()->where('code', 'USD')->firstOrFail()->id,
+            'price' => '1450.5000',
+            'fetched_at' => now()->subDay(),
+        ]);
+        $this->get('/')->assertSee('1,450.5 IQD');
+
+        DB::enableQueryLog();
+        $this->get('/')->assertSee('1,450.5 IQD');
+        $this->assertSame([], array_filter(
+            array_column(DB::getQueryLog(), 'query'),
+            static fn (string $query): bool => str_contains($query, 'exchange_rates'),
+        ));
+
+        $this->fakeSuccessfulApis();
+        $this->artisan('prices:fetch')->assertExitCode(0);
+
+        $this->get('/')
+            ->assertSee('1,851.8519 IQD')
+            ->assertDontSee('1,450.5 IQD');
     }
 
     private function fakeSuccessfulApis(): void

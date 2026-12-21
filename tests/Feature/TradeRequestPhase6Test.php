@@ -129,6 +129,19 @@ class TradeRequestPhase6Test extends TestCase
         $this->assertDatabaseCount('audit_logs', 0);
     }
 
+    public function test_a_price_with_a_total_that_cannot_be_completed_is_refused(): void
+    {
+        $request = $this->createRequest(Client::factory()->create(), ['quantity' => '0.0001']);
+
+        $this->actingAs($this->createStaff('Employee'), 'web')
+            ->post(route('trade-requests.price.store', $request), ['bazaar_price' => '0.0001'])
+            ->assertSessionHasErrors('total');
+
+        $this->assertSame(TradeRequestStatus::New, $request->refresh()->status);
+        $this->assertNull($request->bazaar_price);
+        $this->assertSame(0, ChatMessage::query()->count());
+    }
+
     public function test_client_accepts_or_rejects_the_bazaar_price_and_audit_is_written(): void
     {
         $client = Client::factory()->create();

@@ -65,6 +65,7 @@ There are no permissions, role_permissions, payments, or walk-in tables. This is
 - Chat senders, audit actors, and audit entities use the enforced morph map.
 - Clients cannot open staff pages, and staff cannot open client pages.
 - An account that becomes inactive while logged in is logged out on its next request.
+- Keep the server light. Do work that only helps the user in the browser (live totals, form checks, fewer requests), and cache data that rarely changes. The server must still check every rule and calculate every amount itself.
 - At the end of every phase, list all files created, changed, or deleted, the commands run, and any change from the instructions with the reason.
 
 ## DECISIONS
@@ -98,6 +99,6 @@ There are no permissions, role_permissions, payments, or walk-in tables. This is
 - Phase 3: staff management (Office Owner only, /staff), client management (Employee and Office Owner, /clients), manual balance entry, AuditLogger service. Accounts are never deleted.
 - Phase 4: reference prices. Command prices:fetch (every 6 hours) saves IQD prices to exchange_rates from RealMarketAPI (gold, silver) and ExchangeRate-API (USD to IQD). Keys are in .env.
 - Phase 5: trade requests. Clients create, view, and cancel their own requests (/client/trade-requests). Staff list, view, and cancel requests (/trade-requests). reference_price is in the unit of the counter asset. The counter asset must be a currency. Maximum quantity is 1,000,000,000 for IQD and 1,000,000 for other assets.
-- Phase 6: bazaar price and chat. Staff send the bazaar price once per request, with a system-generated price message in the chat. The client accepts or rejects the exact total. The chat is read-only when the request is rejected, cancelled, or completed. The chat updates by polling every 5 seconds.
+- Phase 6: bazaar price and chat. Staff send the bazaar price once per request, with a system-generated price message in the chat. The client accepts or rejects the exact total. The chat is read-only when the request is rejected, cancelled, or completed. The chat updates by polling: every 5 seconds while active, slowing to 30 seconds when quiet, and never when the tab is hidden or the request is closed.
 - Phase 7: transactions. Staff complete accepted requests, which updates both client balances in one database transaction (TransactionRecorder service). Staff record walk-in trades with a confirmation step (/transactions/walk-in). Staff see all transactions (/transactions), and clients see their own balances and transactions (/client/transactions). AmountFormatter is the one formatter for all balances, quantities, prices, and totals.
 - Design refresh (after Phase 7): green and gold theme in tailwind.config.js, shared classes in resources/css/app.css (btn, field, card, data-table, form-stack), and shared Blade components (x-card, x-fact, x-alerts, x-icon, x-balances). Staff pages use a sidebar; client pages use a top bar and a bottom tab bar on phones. Forms that need confirmation use data-confirm. New pages must reuse these.

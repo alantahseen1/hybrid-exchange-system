@@ -15,7 +15,7 @@
                 <select id="counter_asset_id" name="counter_asset_id" class="field mt-1.5 block w-full" required>
                     <option value="">{{ __('Choose a counter asset') }}</option>
                     @foreach ($counterAssets as $counterAsset)
-                        <option value="{{ $counterAsset->id }}" @selected(old('counter_asset_id', $draft['counter_asset_id'] ?? '') == $counterAsset->id)>{{ $counterAsset->name }} ({{ $counterAsset->code }})</option>
+                        <option value="{{ $counterAsset->id }}" data-unit="{{ $counterAsset->unitLabel() }}" @selected(old('counter_asset_id', $draft['counter_asset_id'] ?? '') == $counterAsset->id)>{{ $counterAsset->name }} ({{ $counterAsset->code }})</option>
                     @endforeach
                 </select>
                 <x-input-error :messages="$errors->get('counter_asset_id')" class="mt-2" />
@@ -25,8 +25,12 @@
                 <x-text-input id="agreed_price" name="agreed_price" type="number" inputmode="decimal" min="0.0001" max="1000000000" step="0.0001" class="mt-1.5 block w-full" :value="old('agreed_price', $draft['agreed_price'] ?? '')" required />
                 <x-input-error :messages="$errors->get('agreed_price')" class="mt-2" />
             </div>
-            <p class="text-sm text-gray-600">{{ __('The next page shows the total. Nothing is saved until you confirm it.') }}</p>
-            <x-primary-button>{{ __('Show total') }}</x-primary-button>
+            <p class="text-sm text-gray-600">
+                {{ __('Total') }}:
+                <output data-live-total data-price="agreed_price" data-invalid="{{ __('The total is too small or too large. Check the quantity and the price.') }}" class="num text-base font-semibold text-gray-900">-</output>
+            </p>
+            <p class="text-sm text-gray-600">{{ __('Nothing is saved until you confirm the trade on the next page.') }}</p>
+            <x-primary-button>{{ __('Continue') }}</x-primary-button>
         </form>
     </x-card>
 </x-app-layout>

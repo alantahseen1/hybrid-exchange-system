@@ -108,16 +108,7 @@ class StaffTradeRequestController extends Controller
                 ]);
             }
 
-            $total = DecimalNumber::multiplyAndRound(
-                $lockedRequest->quantity,
-                $data['bazaar_price'],
-            );
-
-            if ($total === null) {
-                throw ValidationException::withMessages([
-                    'bazaar_price' => __('The bazaar price is invalid.'),
-                ]);
-            }
+            $total = $this->transactionRecorder->total($lockedRequest->quantity, $data['bazaar_price']);
 
             $timestamp = now();
             $lockedRequest->update([

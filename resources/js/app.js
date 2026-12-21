@@ -1,4 +1,6 @@
 import Alpine from 'alpinejs';
+import './chat';
+import { setUpForms } from './forms';
 
 window.Alpine = Alpine;
 
@@ -36,6 +38,9 @@ dialog?.querySelector('[data-confirm-accept]').addEventListener('click', () => {
 });
 
 dialog?.querySelector('[data-confirm-cancel]').addEventListener('click', () => dialog.close());
+
+// Must come after the confirm listener: a form that waits for its confirmation is not being sent yet.
+setUpForms();
 
 // The back button can restore a page whose form was already confirmed.
 window.addEventListener('pageshow', () => {

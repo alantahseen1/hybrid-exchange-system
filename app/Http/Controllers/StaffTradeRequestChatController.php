@@ -35,7 +35,6 @@ class StaffTradeRequestChatController extends Controller
         $staff = Auth::guard('web')->user();
         abort_unless($staff instanceof User, 403);
 
-        $tradeRequest->refresh();
         $messages = $this->chatService->messagesAfter(
             $tradeRequest,
             (int) ($request->validated('after_id') ?? 0),

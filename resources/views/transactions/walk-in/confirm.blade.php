@@ -11,9 +11,9 @@
         </dl>
         <p class="mt-6 text-sm text-gray-600">{{ __('A saved transaction cannot be edited or deleted.') }}</p>
         <div class="mt-5 flex flex-wrap items-center gap-3">
-            <form method="POST" action="{{ route('transactions.walk-in.store', $token) }}" x-data="{ sending: false }" x-on:submit="sending = true" x-on:pageshow.window="sending = false">
+            <form method="POST" action="{{ route('transactions.walk-in.store', $token) }}">
                 @csrf
-                <x-primary-button x-bind:disabled="sending">{{ __('Confirm and save') }}</x-primary-button>
+                <x-primary-button>{{ __('Confirm and save') }}</x-primary-button>
             </form>
             <a href="{{ route('transactions.walk-in.create', ['draft' => $token]) }}" class="btn btn-secondary">{{ __('Change details') }}</a>
         </div>

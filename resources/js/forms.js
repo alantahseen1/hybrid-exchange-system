@@ -1,0 +1,76 @@
+import { total } from './decimal';
+
+export const setUpForms = () => {
+    // Stop a second submit of the same form while the first one is being sent.
+    document.addEventListener('submit', (event) => {
+        const form = event.target;
+
+        if (event.defaultPrevented) {
+            return;
+        }
+
+        if (form.dataset.sending) {
+            event.preventDefault();
+            return;
+        }
+
+        form.dataset.sending = '1';
+        // Allow another try if the page did not change, for example when the connection failed.
+        window.setTimeout(() => delete form.dataset.sending, 10000);
+    });
+
+    window.addEventListener('pageshow', () => {
+        document.querySelectorAll('[data-sending]').forEach((form) => delete form.dataset.sending);
+    });
+
+    // Arrow keys and the mouse wheel must never change an amount of money by accident.
+    document.addEventListener('keydown', (event) => {
+        if (event.target.type === 'number' && ['ArrowUp', 'ArrowDown'].includes(event.key)) {
+            event.preventDefault();
+        }
+    });
+
+    document.addEventListener('wheel', () => {
+        if (document.activeElement?.type === 'number') {
+            document.activeElement.blur();
+        }
+    }, { passive: true });
+
+    // Show the total while the price is typed, and catch a total that the server would refuse.
+    document.querySelectorAll('[data-live-total]').forEach((output) => {
+        const form = output.closest('form');
+        const price = form.elements[output.dataset.price];
+
+        const update = () => {
+            const quantity = output.dataset.quantity ?? form.elements.quantity.value;
+            const unit = output.dataset.unit ?? form.elements.counter_asset_id.selectedOptions[0]?.dataset.unit ?? '';
+            const result = total(quantity, price.value);
+
+            output.textContent = result ? (result.text + ' ' + unit).trim() : '-';
+            price.setCustomValidity(result && !result.valid ? output.dataset.invalid : '');
+        };
+
+        form.addEventListener('input', update);
+        form.addEventListener('change', update);
+        update();
+    });
+
+    // An asset cannot be paid with itself, so the same asset cannot be chosen twice.
+    document.querySelectorAll('select[name="counter_asset_id"]').forEach((counter) => {
+        const asset = counter.form.elements.asset_id;
+
+        const update = () => {
+            [...counter.options].forEach((option) => {
+                option.disabled = option.value !== '' && option.value === asset.value;
+            });
+
+            if (counter.selectedOptions[0]?.disabled) {
+                counter.value = '';
+                counter.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        };
+
+        asset.addEventListener('change', update);
+        update();
+    });
+};

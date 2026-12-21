@@ -21,6 +21,12 @@
                             <span class="whitespace-nowrap font-medium text-gray-600">{{ $tradeRequest->counterAsset->unitLabel() }} / {{ $tradeRequest->asset->unitLabel() }}</span>
                         </div>
                         <x-input-error :messages="$errors->get('bazaar_price')" class="mt-2" />
+                        <div class="mt-4">
+                            <p class="text-sm text-gray-600">
+                                {{ __('Total') }}:
+                                <output data-live-total data-price="bazaar_price" data-quantity="{{ $tradeRequest->quantity }}" data-unit="{{ $tradeRequest->counterAsset->unitLabel() }}" data-invalid="{{ __('The total is too small or too large. Check the quantity and the price.') }}" class="num text-base font-semibold text-gray-900">-</output>
+                            </p>
+                        </div>
                         <x-primary-button class="mt-4">{{ __('Send price') }}</x-primary-button>
                     </form>
                 </x-card>

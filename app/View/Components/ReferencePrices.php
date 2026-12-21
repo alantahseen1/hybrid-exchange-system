@@ -10,10 +10,13 @@ use App\Support\AmountFormatter;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\Component;
 
 class ReferencePrices extends Component
 {
+    public const string CACHE_KEY = 'reference-prices';
+
     /**
      * @var Collection<int, array{asset_name: string, price: string, unit: string, fetched_at: string}>
      */
@@ -21,10 +24,24 @@ class ReferencePrices extends Component
 
     public function __construct()
     {
+        // The prices change only when prices:fetch runs, and it clears this cache.
+        $this->prices = collect(Cache::remember(self::CACHE_KEY, now()->addMinutes(10), $this->latestPrices(...)));
+    }
+
+    public function render(): View
+    {
+        return view('components.reference-prices');
+    }
+
+    /**
+     * @return array<int, array{asset_name: string, price: string, unit: string, fetched_at: string}>
+     */
+    private function latestPrices(): array
+    {
         // Reference prices are always in IQD.
         $iqd = new Asset(['code' => 'IQD', 'unit' => AssetUnit::Currency]);
 
-        $this->prices = ExchangeRate::query()
+        return ExchangeRate::query()
             ->with('asset')
             ->whereNotExists(function (QueryBuilder $query): void {
                 $query->selectRaw('1')
@@ -47,11 +64,7 @@ class ReferencePrices extends Component
                     ? __('per 1 USD')
                     : __('per gram'),
                 'fetched_at' => $rate->fetched_at->format('Y-m-d H:i:s'),
-            ]);
-    }
-
-    public function render(): View
-    {
-        return view('components.reference-prices');
+            ])
+            ->all();
     }
 }

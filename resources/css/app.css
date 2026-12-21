@@ -7,6 +7,17 @@
         display: none !important;
     }
 
+    /* No small arrows: one wrong click would change an amount by 0.0001. */
+    input[type='number'] {
+        appearance: textfield;
+    }
+
+    input[type='number']::-webkit-inner-spin-button,
+    input[type='number']::-webkit-outer-spin-button {
+        appearance: none;
+        margin: 0;
+    }
+
     h1,
     h2,
     h3 {

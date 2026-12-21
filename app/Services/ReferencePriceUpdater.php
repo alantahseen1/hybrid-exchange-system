@@ -5,7 +5,9 @@ namespace App\Services;
 use App\Enums\AssetType;
 use App\Models\Asset;
 use App\Models\ExchangeRate;
+use App\View\Components\ReferencePrices;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 
@@ -96,6 +98,8 @@ class ReferencePriceUpdater
                 ]);
             }
         });
+
+        Cache::forget(ReferencePrices::CACHE_KEY);
 
         return count($rows);
     }
