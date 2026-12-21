@@ -1,6 +1,6 @@
 <section>
     <header>
-        <h2 class="text-lg font-medium text-gray-900">
+        <h2 class="text-base font-semibold text-gray-900">
             {{ __('Profile Information') }}
         </h2>
 
@@ -15,13 +15,13 @@
 
         <div>
             <x-input-label for="full_name" :value="__('Full name')" />
-            <x-text-input id="full_name" name="full_name" type="text" class="mt-1 block w-full" :value="old('full_name', $user->full_name)" required autofocus autocomplete="name" />
+            <x-text-input id="full_name" name="full_name" type="text" class="mt-1.5 block w-full" :value="old('full_name', $user->full_name)" required autofocus autocomplete="name" />
             <x-input-error class="mt-2" :messages="$errors->get('full_name')" />
         </div>
 
         <div>
             <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" name="email" type="email" class="mt-1 block w-full" :value="old('email', $user->email)" required autocomplete="username" />
+            <x-text-input id="email" name="email" type="email" class="mt-1.5 block w-full" :value="old('email', $user->email)" required autocomplete="username" />
             <x-input-error class="mt-2" :messages="$errors->get('email')" />
 
         </div>

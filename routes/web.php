@@ -10,6 +10,7 @@ use App\Http\Controllers\StaffTradeRequestChatController;
 use App\Http\Controllers\StaffTradeRequestController;
 use App\Http\Controllers\StaffTransactionController;
 use App\Http\Controllers\WalkInTradeController;
+use App\Models\TradeRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -20,12 +21,17 @@ Route::get('/', function () {
 Route::get('/dashboard', function () {
     return view('dashboard', [
         'staff' => request()->user('web'),
+        'openRequests' => TradeRequest::query()->toBase()
+            ->selectRaw('status, count(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status'),
     ]);
 })->middleware(['auth:web', 'account.active:web'])->name('dashboard');
 
 Route::get('/client/dashboard', function (Request $request) {
     return view('client.dashboard', [
         'client' => $request->user('client'),
+        'balances' => $request->user('client')->balances()->with('asset')->orderBy('asset_id')->get(),
     ]);
 })->middleware(['auth:client', 'account.active:client'])->name('client.dashboard');
 

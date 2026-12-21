@@ -1,15 +1,12 @@
 @php
-    $statusName = ucwords(str_replace('_', ' ', $status->value));
     $statusClasses = match ($status->value) {
-        'new' => 'bg-blue-100 text-blue-800',
-        'price_sent' => 'bg-yellow-100 text-yellow-800',
-        'accepted' => 'bg-indigo-100 text-indigo-800',
-        'rejected' => 'bg-red-100 text-red-800',
-        'cancelled' => 'bg-gray-100 text-gray-800',
-        'completed' => 'bg-green-100 text-green-800',
+        'new' => 'bg-sky-100 text-sky-800',
+        'price_sent' => 'bg-gold-100 text-gold-800',
+        'accepted' => 'bg-brand-100 text-brand-800',
+        'rejected' => 'bg-red-50 text-red-800',
+        'cancelled' => 'bg-gray-100 text-gray-600',
+        'completed' => 'bg-brand-700 text-white',
     };
 @endphp
 
-<span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold {{ $statusClasses }}">
-    {{ $statusName }}
-</span>
+<span class="inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold {{ $statusClasses }}">{{ ucwords(str_replace('_', ' ', $status->value)) }}</span>

@@ -1,3 +1,158 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+    [x-cloak] {
+        display: none !important;
+    }
+
+    h1,
+    h2,
+    h3 {
+        text-wrap: balance;
+    }
+
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-brand-500;
+    }
+}
+
+@layer components {
+    .btn {
+        @apply inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+    }
+
+    .btn-primary {
+        @apply bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-800;
+    }
+
+    .btn-secondary {
+        @apply border border-gray-300 bg-white text-gray-800 hover:border-gray-400 hover:bg-gray-50;
+    }
+
+    .btn-danger {
+        @apply border border-red-200 bg-white text-red-700 hover:border-red-300 hover:bg-red-50;
+    }
+
+    .btn-danger-solid {
+        @apply bg-red-600 text-white hover:bg-red-700;
+    }
+
+    .field {
+        @apply min-h-11 rounded-lg border-gray-300 bg-white text-gray-900 placeholder:text-gray-500 focus:border-brand-500 focus:ring-brand-500 disabled:bg-gray-100 disabled:text-gray-500;
+    }
+
+    .form-stack {
+        @apply flex flex-col gap-5;
+    }
+
+    .form-stack > .btn {
+        @apply self-start;
+    }
+
+    .card {
+        @apply rounded-xl border border-gray-200 bg-white;
+    }
+
+    .link {
+        @apply font-medium text-brand-700 underline-offset-4 hover:text-brand-900 hover:underline;
+    }
+
+    .num {
+        @apply whitespace-nowrap tabular-nums;
+    }
+
+    .data-table {
+        @apply min-w-full text-sm;
+    }
+
+    .data-table th {
+        @apply whitespace-nowrap border-b border-gray-200 px-5 py-3 text-left font-medium text-gray-500;
+    }
+
+    .data-table td {
+        @apply border-b border-gray-100 px-5 py-4 text-gray-800;
+    }
+
+    .data-table tbody tr:last-child td {
+        @apply border-b-0;
+    }
+
+    .data-table tbody tr:hover {
+        @apply bg-gray-50;
+    }
+
+    .data-table .is-number {
+        @apply whitespace-nowrap text-right tabular-nums;
+    }
+
+    /* On phones every row becomes a small list of "label: value" lines. */
+    @media (max-width: 639px) {
+        .data-table,
+        .data-table tbody,
+        .data-table tr,
+        .data-table td {
+            @apply block w-full;
+        }
+
+        .data-table thead {
+            @apply sr-only;
+        }
+
+        .data-table tbody tr {
+            @apply border-b border-gray-200 px-4 py-3 last:border-b-0;
+        }
+
+        .data-table td,
+        .data-table .is-number {
+            @apply flex items-baseline justify-between gap-4 border-0 px-0 py-1 text-right;
+        }
+
+        .data-table td::before {
+            content: attr(data-label);
+            @apply shrink-0 text-left text-gray-500;
+        }
+
+        .data-table td.is-empty {
+            @apply block py-6 text-center;
+        }
+    }
+
+    .chat-bubble {
+        @apply w-fit max-w-[85%] rounded-2xl px-4 py-2.5;
+    }
+
+    .chat-bubble.is-own {
+        @apply ml-auto rounded-br-md bg-brand-600 text-white;
+    }
+
+    .chat-bubble.is-other {
+        @apply rounded-bl-md bg-gray-100 text-gray-900;
+    }
+
+    .chat-bubble.is-price {
+        @apply mx-auto max-w-full rounded-xl border border-gold-300 bg-gold-50 text-gray-900;
+    }
+
+    .chat-meta {
+        @apply mb-0.5 flex flex-wrap gap-x-3 text-xs opacity-80;
+    }
+
+    .confirm-dialog {
+        @apply w-[calc(100%-2rem)] max-w-md rounded-2xl border-0 p-6 text-gray-900 shadow-2xl;
+    }
+
+    .confirm-dialog::backdrop {
+        background: rgb(8 32 26 / 0.6);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}

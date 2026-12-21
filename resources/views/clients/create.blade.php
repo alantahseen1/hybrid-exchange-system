@@ -1,13 +1,5 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="text-xl font-semibold leading-tight text-gray-800">{{ __('Create client') }}</h2>
-    </x-slot>
-
-    <div class="py-8">
-        <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-            <div class="rounded-lg bg-white p-6 shadow-sm">
-                @include('clients._form', ['client' => null, 'action' => route('clients.store'), 'method' => 'POST'])
-            </div>
-        </div>
-    </div>
+<x-app-layout :title="__('Create client')" :back="route('clients.index')">
+    <x-card class="max-w-2xl">
+        @include('clients._form', ['client' => null, 'action' => route('clients.store'), 'method' => 'POST'])
+    </x-card>
 </x-app-layout>

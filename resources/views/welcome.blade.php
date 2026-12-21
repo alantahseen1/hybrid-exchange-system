@@ -1,24 +1,28 @@
-<x-guest-layout>
-    <div class="space-y-6 text-center">
-        <h1 class="text-xl font-semibold text-gray-900">
-            {{ __('Hybrid Currency Exchange') }}
-        </h1>
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+    <head>
+        @include('layouts._head')
+    </head>
+    <body class="bg-brand-900 font-sans text-white antialiased">
+        <div class="mx-auto flex min-h-screen max-w-6xl flex-col px-4 sm:px-8">
+            <header class="flex flex-wrap items-center justify-between gap-4 py-6">
+                <span class="flex items-center gap-3 text-lg font-semibold">
+                    <x-application-logo class="h-10 w-10" />{{ __('Hybrid Exchange') }}
+                </span>
+                <a href="{{ route('login') }}" class="flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-brand-100 hover:bg-brand-800 hover:text-white">{{ __('Staff login') }}</a>
+            </header>
 
-        <p class="text-sm text-gray-600">
-            {{ __('Choose how you would like to sign in.') }}
-        </p>
+            <main class="grid flex-1 items-center gap-10 py-8 lg:grid-cols-[1.1fr_1fr] lg:gap-16 lg:py-12">
+                <div>
+                    <h1 class="max-w-xl text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl">{{ __('Exchange currency, gold and silver at a price you agree to.') }}</h1>
+                    <p class="mt-5 max-w-lg text-lg text-brand-100">{{ __('Send a request, get the real bazaar price from the office in the chat, then accept or reject it. Nothing is traded until you accept.') }}</p>
+                    <a href="{{ route('client.login') }}" class="btn mt-8 min-h-12 bg-gold-300 px-6 text-base text-brand-950 hover:bg-gold-200">
+                        {{ __('Client login') }}<x-icon name="next" />
+                    </a>
+                </div>
 
-        <div class="flex flex-col gap-3">
-            <a href="{{ route('login') }}" class="inline-flex items-center justify-center rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500">
-                {{ __('Staff login') }}
-            </a>
-            <a href="{{ route('client.login') }}" class="inline-flex items-center justify-center rounded-md border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50">
-                {{ __('Client login') }}
-            </a>
+                <x-reference-prices />
+            </main>
         </div>
-
-        <div class="pt-4 text-left">
-            <x-reference-prices />
-        </div>
-    </div>
-</x-guest-layout>
+    </body>
+</html>

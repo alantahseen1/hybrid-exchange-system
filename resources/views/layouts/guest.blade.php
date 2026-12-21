@@ -1,30 +1,26 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="csrf-token" content="{{ csrf_token() }}">
-
-        <title>{{ config('app.name', 'Laravel') }}</title>
-
-        <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
-
-        <!-- Scripts -->
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
+        @include('layouts._head')
     </head>
-    <body class="font-sans text-gray-900 antialiased">
-        <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-gray-100">
-            <div>
-                <a href="/">
-                    <x-application-logo class="w-20 h-20 fill-current text-gray-500" />
+    <body class="bg-white font-sans text-gray-900 antialiased">
+        <div class="min-h-screen lg:grid lg:grid-cols-2">
+            <div class="flex flex-col justify-between bg-brand-900 p-6 text-white sm:p-10 lg:p-14">
+                <a href="/" class="flex items-center gap-3 text-lg font-semibold">
+                    <x-application-logo class="h-10 w-10" />{{ __('Hybrid Exchange') }}
                 </a>
+                <p class="hidden max-w-md text-4xl font-semibold leading-tight tracking-tight lg:block">{{ __('Currency, gold and silver, at a price both sides agree to.') }}</p>
+                <p class="hidden max-w-md text-sm text-brand-200 lg:block">{{ __('The office checks the real bazaar price. The client accepts or rejects it before anything is traded.') }}</p>
             </div>
 
-            <div class="w-full sm:max-w-md mt-6 px-6 py-4 bg-white shadow-md overflow-hidden sm:rounded-lg">
-                {{ $slot }}
-            </div>
+            <main class="flex items-center justify-center px-4 py-10 sm:px-10">
+                <div class="w-full max-w-sm">
+                    @if ($title)
+                        <h1 class="mb-8 text-3xl font-semibold tracking-tight">{{ $title }}</h1>
+                    @endif
+                    {{ $slot }}
+                </div>
+            </main>
         </div>
     </body>
 </html>

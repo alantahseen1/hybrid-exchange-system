@@ -4,51 +4,53 @@
 @endphp
 
 <section
-    class="rounded-lg bg-white p-6 shadow-sm"
+    class="card flex flex-col lg:sticky lg:top-6"
     data-chat
+    data-viewer="{{ $viewer }}"
     data-status="{{ $tradeRequest->status->value }}"
     data-last-id="{{ $lastMessageId }}"
     data-poll-url="{{ $pollUrl }}"
     data-send-url="{{ $sendUrl }}"
 >
-    <h3 class="text-lg font-medium text-gray-900">{{ __('Chat') }}</h3>
+    <h2 class="border-b border-gray-200 p-5 text-base font-semibold text-gray-900">{{ __('Chat') }}</h2>
 
-    <div data-chat-messages class="mt-4 space-y-3">
+    <div data-chat-messages class="max-h-[28rem] min-h-40 space-y-3 overflow-y-auto p-5" tabindex="0" role="log" aria-label="{{ __('Chat messages') }}">
         @forelse ($tradeRequest->chatMessages as $message)
             <div
                 data-message-id="{{ $message->id }}"
-                class="rounded-md p-3 {{ $message->is_price_message ? 'bg-yellow-50 border border-yellow-200' : 'bg-gray-50' }}"
+                class="chat-bubble {{ $message->is_price_message ? 'is-price' : ($message->sender_type->value === $viewer ? 'is-own' : 'is-other') }}"
             >
-                <div class="flex justify-between gap-4 text-xs text-gray-500">
-                    <span>{{ $message->sender->full_name }}</span>
+                <div class="chat-meta">
+                    <span class="font-medium">{{ $message->sender->full_name }}</span>
                     <time>{{ $message->sent_at->format('Y-m-d H:i') }}</time>
                 </div>
-                <p class="mt-2 whitespace-pre-wrap text-sm text-gray-800">{{ $message->message_text }}</p>
+                <p class="whitespace-pre-wrap break-words text-sm">{{ $message->message_text }}</p>
             </div>
         @empty
-            <p data-no-messages class="text-sm text-gray-500">{{ __('No messages yet.') }}</p>
+            <p data-no-messages class="py-8 text-center text-sm text-gray-500">{{ __('No messages yet.') }}</p>
         @endforelse
     </div>
 
     @if ($chatOpen)
-        <form data-chat-form method="POST" class="mt-5">
+        <form data-chat-form method="POST" class="border-t border-gray-200 p-4">
             @csrf
-            <x-input-label for="message_text" :value="__('Message')" />
-            <textarea
-                id="message_text"
-                name="message_text"
-                rows="3"
-                maxlength="1000"
-                required
-                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm"
-            ></textarea>
-            <p data-chat-error class="mt-2 hidden text-sm text-red-600"></p>
-            <div class="mt-3">
-                <x-primary-button>{{ __('Send message') }}</x-primary-button>
+            <x-input-label for="message_text" :value="__('Message')" class="sr-only" />
+            <div class="flex items-end gap-3">
+                <textarea
+                    id="message_text"
+                    name="message_text"
+                    rows="1"
+                    maxlength="1000"
+                    required
+                    placeholder="{{ __('Write a message') }}"
+                    class="field block w-full min-w-0 resize-none [field-sizing:content] max-h-40"
+                ></textarea>
+                <x-primary-button>{{ __('Send') }}</x-primary-button>
             </div>
+            <p data-chat-error role="alert" class="mt-2 hidden text-sm text-red-700"></p>
         </form>
     @else
-        <p class="mt-4 text-sm text-gray-500">{{ __('Chat is read-only because this request is closed.') }}</p>
+        <p class="border-t border-gray-200 p-5 text-sm text-gray-500">{{ __('Chat is read-only because this request is closed.') }}</p>
     @endif
 </section>
 
@@ -65,31 +67,42 @@
         const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
         let lastId = Number(root.dataset.lastId || 0);
 
+        const scrollToEnd = () => {
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        };
+        scrollToEnd();
+
         const appendMessage = (message) => {
+            if (messagesContainer.querySelector('[data-message-id="' + Number(message.id) + '"]')) {
+                return;
+            }
+
             root.querySelector('[data-no-messages]')?.remove();
 
             const item = document.createElement('div');
             item.dataset.messageId = String(message.id);
-            item.className = message.is_price_message
-                ? 'rounded-md border border-yellow-200 bg-yellow-50 p-3'
-                : 'rounded-md bg-gray-50 p-3';
+            item.className = 'chat-bubble ' + (message.is_price_message
+                ? 'is-price'
+                : message.sender_type === root.dataset.viewer ? 'is-own' : 'is-other');
 
             const meta = document.createElement('div');
-            meta.className = 'flex justify-between gap-4 text-xs text-gray-500';
+            meta.className = 'chat-meta';
 
             const sender = document.createElement('span');
+            sender.className = 'font-medium';
             sender.textContent = message.sender_name;
 
             const time = document.createElement('time');
-            time.textContent = new Date(message.sent_at).toLocaleString();
+            time.textContent = message.sent_at.slice(0, 16).replace('T', ' ');
 
             const text = document.createElement('p');
-            text.className = 'mt-2 whitespace-pre-wrap text-sm text-gray-800';
+            text.className = 'whitespace-pre-wrap break-words text-sm';
             text.textContent = message.message_text;
 
             meta.append(sender, time);
             item.append(meta, text);
             messagesContainer.append(item);
+            scrollToEnd();
             lastId = Math.max(lastId, Number(message.id));
             root.dataset.lastId = String(lastId);
         };

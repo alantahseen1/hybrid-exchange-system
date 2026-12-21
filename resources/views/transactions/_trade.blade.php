@@ -1,10 +1,7 @@
 @use('App\Support\AmountFormatter')
-<div><dt class="text-sm text-gray-500">{{ __('Trade type') }}</dt><dd>{{ ucwords($tradeType) }}</dd></div>
-<div><dt class="text-sm text-gray-500">{{ __('Asset') }}</dt><dd>{{ $asset->name }} ({{ $asset->code }})</dd></div>
-<div><dt class="text-sm text-gray-500">{{ __('Counter asset') }}</dt><dd>{{ $counterAsset->name }} ({{ $counterAsset->code }})</dd></div>
-<div><dt class="text-sm text-gray-500">{{ __('Quantity') }}</dt><dd>{{ AmountFormatter::amount($quantity, $asset) }}</dd></div>
-<div>
-    <dt class="text-sm text-gray-500">{{ __('Agreed price') }}</dt>
-    <dd>{{ AmountFormatter::price($agreedPrice, $asset, $counterAsset) }}</dd>
-</div>
-<div><dt class="text-sm text-gray-500">{{ __('Total') }}</dt><dd class="font-semibold">{{ AmountFormatter::amount($total, $counterAsset) }}</dd></div>
+<x-fact :label="__('Total')" class="sm:col-span-2 [&>dd]:text-3xl [&>dd]:font-semibold">{{ AmountFormatter::amount($total, $counterAsset) }}</x-fact>
+<x-fact :label="__('Trade type')">{{ ucwords($tradeType) }}</x-fact>
+<x-fact :label="__('Asset')">{{ $asset->name }} ({{ $asset->code }})</x-fact>
+<x-fact :label="__('Quantity')">{{ AmountFormatter::amount($quantity, $asset) }}</x-fact>
+<x-fact :label="__('Agreed price')">{{ AmountFormatter::price($agreedPrice, $asset, $counterAsset) }}</x-fact>
+<x-fact :label="__('Counter asset')">{{ $counterAsset->name }} ({{ $counterAsset->code }})</x-fact>

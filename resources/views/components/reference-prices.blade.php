@@ -1,37 +1,31 @@
-<section class="rounded-lg bg-white p-6 shadow-sm">
-    <h2 class="text-lg font-semibold text-gray-900">{{ __('Reference prices') }}</h2>
+<section class="overflow-hidden rounded-xl bg-brand-950 text-brand-100">
+    <h2 class="px-5 pt-5 text-base font-semibold text-white">{{ __('Reference prices') }}</h2>
 
     @if ($prices->isEmpty())
-        <p class="mt-4 text-sm text-gray-600">{{ __('Prices are not available yet.') }}</p>
+        <p class="px-5 py-8 text-sm">{{ __('Prices are not available yet.') }}</p>
     @else
-        <div class="mt-4 overflow-x-auto">
-            <table class="min-w-full divide-y divide-gray-200 text-sm">
-                <thead class="bg-gray-50">
-                    <tr>
-                        <th class="px-4 py-3 text-left font-medium text-gray-500">{{ __('Asset') }}</th>
-                        <th class="px-4 py-3 text-right font-medium text-gray-500">{{ __('Price') }}</th>
-                        <th class="px-4 py-3 text-left font-medium text-gray-500">{{ __('Unit') }}</th>
-                        <th class="px-4 py-3 text-left font-medium text-gray-500">{{ __('Updated') }}</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-200">
-                    @foreach ($prices as $price)
-                        <tr>
-                            <td class="whitespace-nowrap px-4 py-3">{{ $price['asset_name'] }}</td>
-                            <td class="whitespace-nowrap px-4 py-3 text-right">{{ $price['price'] }}</td>
-                            <td class="whitespace-nowrap px-4 py-3">{{ $price['unit'] }}</td>
-                            <td class="whitespace-nowrap px-4 py-3">{{ __('Last updated: :time', ['time' => $price['fetched_at']]) }}</td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
+        <dl class="mt-4 divide-y divide-brand-800/70 border-y border-brand-800/70">
+            @foreach ($prices as $price)
+                <div class="flex items-baseline justify-between gap-4 px-5 py-3.5">
+                    <dt class="min-w-0">
+                        <span class="block font-medium text-white">{{ $price['asset_name'] }}</span>
+                        <span class="block text-xs text-brand-200">{{ __('Last updated: :time', ['time' => $price['fetched_at']]) }}</span>
+                    </dt>
+                    <dd class="shrink-0 text-right">
+                        <span class="num text-xl font-semibold text-gold-300">{{ $price['price'] }}</span>
+                        <span class="block text-xs text-brand-200">{{ $price['unit'] }}</span>
+                    </dd>
+                </div>
+            @endforeach
+        </dl>
     @endif
 
-    <p class="mt-4 text-sm text-gray-600">{{ __('Reference prices only. Trades use the real local bazaar price confirmed by the office.') }}</p>
-    <p class="mt-2 text-sm text-gray-600">{{ __('Gold and silver markets close on weekends and holidays, so the last price may be from the previous trading day.') }}</p>
-    <p class="mt-2 text-sm text-gray-600">
-        {{ __('Exchange rates by') }}
-        <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer" class="underline hover:text-gray-900">ExchangeRate-API</a>
-    </p>
+    <div class="space-y-1.5 px-5 py-4 text-xs leading-relaxed text-brand-200">
+        <p>{{ __('Reference prices only. Trades use the real local bazaar price confirmed by the office.') }}</p>
+        <p>{{ __('Gold and silver markets close on weekends and holidays, so the last price may be from the previous trading day.') }}</p>
+        <p>
+            {{ __('Exchange rates by') }}
+            <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2 hover:text-white">ExchangeRate-API</a>
+        </p>
+    </div>
 </section>

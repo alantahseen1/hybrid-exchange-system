@@ -1,56 +1,47 @@
-<x-app-layout>
-    <x-slot name="header">
-        <div class="flex items-center justify-between">
-            <h2 class="text-xl font-semibold leading-tight text-gray-800">{{ __('Staff') }}</h2>
-            <a href="{{ route('staff.create') }}" class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white">{{ __('Add staff') }}</a>
-        </div>
+<x-app-layout :title="__('Staff')">
+    <x-slot name="actions">
+        <a href="{{ route('staff.create') }}" class="btn btn-primary"><x-icon name="plus" />{{ __('Add staff') }}</a>
     </x-slot>
 
-    <div class="py-8">
-        <div class="mx-auto max-w-7xl space-y-4 px-4 sm:px-6 lg:px-8">
-            @if (session('success'))
-                <div class="rounded-md bg-green-50 p-4 text-sm text-green-800">{{ session('success') }}</div>
-            @endif
+    <x-alerts />
 
-            <form method="GET" action="{{ route('staff.index') }}" class="flex flex-wrap gap-3 rounded-lg bg-white p-4 shadow-sm">
-                <x-text-input name="search" type="search" :value="request('search')" placeholder="{{ __('Search name or email') }}" />
-                <select name="status" class="rounded-md border-gray-300 shadow-sm">
-                    <option value="">{{ __('All statuses') }}</option>
-                    <option value="active" @selected(request('status') === 'active')>{{ __('Active') }}</option>
-                    <option value="inactive" @selected(request('status') === 'inactive')>{{ __('Inactive') }}</option>
-                </select>
-                <x-primary-button>{{ __('Search') }}</x-primary-button>
-            </form>
+    <x-card flush>
+        <form method="GET" action="{{ route('staff.index') }}" class="flex flex-wrap gap-3 border-b border-gray-200 p-4">
+            <x-text-input name="search" type="search" class="min-w-0 flex-1 basis-60" :value="request('search')" placeholder="{{ __('Search name or email') }}" aria-label="{{ __('Search name or email') }}" />
+            <select name="status" class="field" aria-label="{{ __('Status') }}">
+                <option value="">{{ __('All statuses') }}</option>
+                <option value="active" @selected(request('status') === 'active')>{{ __('Active') }}</option>
+                <option value="inactive" @selected(request('status') === 'inactive')>{{ __('Inactive') }}</option>
+            </select>
+            <x-secondary-button type="submit">{{ __('Search') }}</x-secondary-button>
+        </form>
 
-            <div class="overflow-hidden bg-white shadow-sm sm:rounded-lg">
-                <div class="overflow-x-auto">
-                    <table class="min-w-full divide-y divide-gray-200">
-                        <thead class="bg-gray-50">
-                            <tr>
-                                <th class="px-6 py-3 text-left text-xs font-medium uppercase text-gray-500">{{ __('Name') }}</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium uppercase text-gray-500">{{ __('Email') }}</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium uppercase text-gray-500">{{ __('Role') }}</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium uppercase text-gray-500">{{ __('Status') }}</th>
-                                <th class="px-6 py-3"></th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-gray-200">
-                            @forelse ($staff as $member)
-                                <tr>
-                                    <td class="px-6 py-4">{{ $member->full_name }}</td>
-                                    <td class="px-6 py-4">{{ $member->email }}</td>
-                                    <td class="px-6 py-4">{{ $member->role->name }}</td>
-                                    <td class="px-6 py-4">{{ $member->status->value }}</td>
-                                    <td class="px-6 py-4 text-right"><a class="text-indigo-600 hover:text-indigo-900" href="{{ route('staff.edit', $member) }}">{{ __('Edit') }}</a></td>
-                                </tr>
-                            @empty
-                                <tr><td colspan="5" class="px-6 py-6 text-center text-gray-500">{{ __('No staff found.') }}</td></tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-                <div class="p-4">{{ $staff->links() }}</div>
-            </div>
+        <div class="overflow-x-auto">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>{{ __('Name') }}</th>
+                        <th>{{ __('Email') }}</th>
+                        <th>{{ __('Role') }}</th>
+                        <th>{{ __('Status') }}</th>
+                        <th><span class="sr-only">{{ __('Actions') }}</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($staff as $member)
+                        <tr>
+                            <td data-label="{{ __('Name') }}" class="font-medium">{{ $member->full_name }}</td>
+                            <td data-label="{{ __('Email') }}" class="break-all">{{ $member->email }}</td>
+                            <td data-label="{{ __('Role') }}">{{ $member->role->name }}</td>
+                            <td data-label="{{ __('Status') }}"><x-account-status :status="$member->status" /></td>
+                            <td class="text-right"><a class="link" href="{{ route('staff.edit', $member) }}">{{ __('Edit') }}</a></td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="5" class="is-empty py-10 text-center text-gray-500">{{ __('No staff found.') }}</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
         </div>
-    </div>
+        {{ $staff->links() }}
+    </x-card>
 </x-app-layout>

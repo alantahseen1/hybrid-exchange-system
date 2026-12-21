@@ -1,26 +1,58 @@
-<nav class="border-b border-gray-100 bg-white">
-    <div class="mx-auto flex min-h-16 max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-6 lg:px-8">
-        <a href="{{ route('client.dashboard') }}" class="font-semibold text-gray-800">
-            {{ __('Client dashboard') }}
+@php
+    $links = [
+        ['route' => 'client.dashboard', 'active' => 'client.dashboard', 'icon' => 'home', 'label' => __('Home')],
+        ['route' => 'client.trade-requests.index', 'active' => ['client.trade-requests.index', 'client.trade-requests.show'], 'icon' => 'inbox', 'label' => __('My requests')],
+        ['route' => 'client.trade-requests.create', 'active' => 'client.trade-requests.create', 'icon' => 'plus', 'label' => __('New request')],
+        ['route' => 'client.transactions.index', 'active' => 'client.transactions.*', 'icon' => 'wallet', 'label' => __('Balances')],
+    ];
+@endphp
+
+<div class="bg-brand-900 text-white">
+    <div class="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
+        <a href="{{ route('client.dashboard') }}" class="flex items-center gap-2.5 whitespace-nowrap font-semibold">
+            <x-application-logo class="h-8 w-8" />{{ __('Hybrid Exchange') }}
         </a>
 
-        <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <a href="{{ route('client.trade-requests.index') }}" class="text-sm font-medium text-gray-600 hover:text-gray-900">
-                {{ __('My requests') }}
-            </a>
-            <a href="{{ route('client.trade-requests.create') }}" class="text-sm font-medium text-gray-600 hover:text-gray-900">
-                {{ __('New request') }}
-            </a>
-            <a href="{{ route('client.transactions.index') }}" class="text-sm font-medium text-gray-600 hover:text-gray-900">
-                {{ __('Balances and transactions') }}
-            </a>
-            <span class="text-sm text-gray-600">{{ Auth::guard('client')->user()->full_name }}</span>
+        <nav class="hidden gap-1 md:flex" aria-label="{{ __('Main') }}">
+            @foreach ($links as $link)
+                <a
+                    href="{{ route($link['route']) }}"
+                    @if (request()->routeIs($link['active'])) aria-current="page" @endif
+                    @class([
+                        'flex min-h-11 items-center whitespace-nowrap rounded-lg px-3 text-sm font-medium transition-colors',
+                        'bg-brand-800 text-white' => request()->routeIs($link['active']),
+                        'text-brand-100 hover:bg-brand-800/60 hover:text-white' => ! request()->routeIs($link['active']),
+                    ])
+                >{{ $link['label'] }}</a>
+            @endforeach
+        </nav>
+
+        <div class="flex min-w-0 items-center gap-2">
+            <span class="hidden truncate text-sm text-brand-100 lg:block">{{ Auth::guard('client')->user()->full_name }}</span>
             <form method="POST" action="{{ route('client.logout') }}">
                 @csrf
-                <button type="submit" class="text-sm font-medium text-gray-600 hover:text-gray-900">
-                    {{ __('Log out') }}
+                <button type="submit" class="flex min-h-11 items-center gap-2 whitespace-nowrap rounded-lg px-3 text-sm font-medium text-brand-100 transition-colors hover:bg-brand-800 hover:text-white">
+                    <x-icon name="logout" class="h-4 w-4" />{{ __('Log out') }}
                 </button>
             </form>
         </div>
+    </div>
+</div>
+
+<nav class="fixed inset-x-0 bottom-0 z-30 border-t border-gray-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden" aria-label="{{ __('Main, bottom') }}">
+    <div class="grid grid-cols-4">
+        @foreach ($links as $link)
+            <a
+                href="{{ route($link['route']) }}"
+                @if (request()->routeIs($link['active'])) aria-current="page" @endif
+                @class([
+                    'flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-medium',
+                    'text-brand-700' => request()->routeIs($link['active']),
+                    'text-gray-500' => ! request()->routeIs($link['active']),
+                ])
+            >
+                <x-icon :name="$link['icon']" />{{ $link['label'] }}
+            </a>
+        @endforeach
     </div>
 </nav>

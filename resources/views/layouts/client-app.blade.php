@@ -1,31 +1,29 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="csrf-token" content="{{ csrf_token() }}">
-
-        <title>{{ config('app.name', 'Laravel') }}</title>
-
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
+        @include('layouts._head', ['title' => trim($__env->yieldContent('title'))])
     </head>
-    <body class="font-sans antialiased">
-        <div class="min-h-screen bg-gray-100">
-            @include('layouts.client-navigation')
+    <body class="bg-gray-50 font-sans text-gray-900 antialiased">
+        @include('layouts.client-navigation')
 
-            @hasSection('header')
-                <header class="bg-white shadow">
-                    <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-                        @yield('header')
-                    </div>
-                </header>
-            @endif
+        <main class="mx-auto max-w-5xl px-4 pb-28 pt-6 sm:px-6 md:pb-12 md:pt-10">
+            <header class="mb-6 flex flex-wrap items-end justify-between gap-4">
+                <div class="min-w-0">
+                    @hasSection('back')
+                        <a href="@yield('back')" class="mb-2 inline-flex min-h-6 items-center gap-1.5 text-sm font-medium text-gray-600 hover:text-gray-900">
+                            <x-icon name="back" class="h-4 w-4" />{{ __('Back') }}
+                        </a>
+                    @endif
+                    <h1 class="break-words text-2xl font-semibold tracking-tight text-gray-900 sm:text-3xl">@yield('title')</h1>
+                </div>
+                @yield('actions')
+            </header>
 
-            <main>
+            <div class="space-y-6">
                 @yield('content')
-            </main>
-        </div>
+            </div>
+        </main>
+
+        @include('layouts._confirm-dialog')
     </body>
 </html>

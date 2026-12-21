@@ -1,20 +1,16 @@
 @extends('layouts.client-app')
 
-@section('header')
-    <h1 class="text-xl font-semibold leading-tight text-gray-800">
-        {{ __('Dashboard') }}
-    </h1>
+@section('title', __('Welcome, :full_name', ['full_name' => $client->full_name]))
+
+@section('actions')
+    <a href="{{ route('client.trade-requests.create') }}" class="btn btn-primary"><x-icon name="plus" />{{ __('New request') }}</a>
 @endsection
 
 @section('content')
-    <div class="py-12">
-        <div class="mx-auto max-w-7xl space-y-6 sm:px-6 lg:px-8">
-            <div class="overflow-hidden bg-white shadow-sm sm:rounded-lg">
-                <div class="p-6 text-gray-900">
-                    {{ __('Welcome, :full_name', ['full_name' => $client->full_name]) }}
-                </div>
-            </div>
-            <x-reference-prices />
-        </div>
-    </div>
+    <x-card :title="__('My balances')">
+        <x-slot name="actions"><a href="{{ route('client.transactions.index') }}" class="link text-sm">{{ __('See transactions') }}</a></x-slot>
+        <x-balances :balances="$balances" />
+    </x-card>
+
+    <x-reference-prices />
 @endsection

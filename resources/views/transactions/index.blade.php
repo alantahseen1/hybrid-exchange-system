@@ -1,51 +1,44 @@
-<x-app-layout>
-    <x-slot name="header">
-        <div class="flex items-center justify-between">
-            <h2 class="text-xl font-semibold leading-tight text-gray-800">{{ __('Transactions') }}</h2>
-            <a href="{{ route('transactions.walk-in.create') }}" class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white">{{ __('New walk-in trade') }}</a>
-        </div>
+<x-app-layout :title="__('Transactions')">
+    <x-slot name="actions">
+        <a href="{{ route('transactions.walk-in.create') }}" class="btn btn-primary"><x-icon name="plus" />{{ __('New walk-in trade') }}</a>
     </x-slot>
 
-    <div class="py-8">
-        <div class="mx-auto max-w-7xl space-y-4 px-4 sm:px-6 lg:px-8">
-            @if (session('success'))
-                <div class="rounded-md bg-green-50 p-4 text-sm text-green-800">{{ session('success') }}</div>
-            @endif
-            @if ($errors->any())
-                <div class="rounded-md bg-red-50 p-4 text-sm text-red-800">
-                    @foreach ($errors->all() as $error)
-                        <p>{{ $error }}</p>
-                    @endforeach
-                </div>
-            @endif
+    <x-alerts />
 
-            <form method="GET" action="{{ route('transactions.index') }}" class="flex flex-wrap items-end gap-3 rounded-lg bg-white p-4 shadow-sm">
-                <x-text-input name="search" type="search" :value="request('search')" placeholder="{{ __('Search client name') }}" aria-label="{{ __('Search client name') }}" />
-                <select name="customer" class="rounded-md border-gray-300 shadow-sm" aria-label="{{ __('Customer') }}">
-                    <option value="">{{ __('Clients and walk-in') }}</option>
-                    <option value="client" @selected(request('customer') === 'client')>{{ __('Clients only') }}</option>
-                    <option value="walk_in" @selected(request('customer') === 'walk_in')>{{ __('Walk-in only') }}</option>
+    <x-card flush>
+        <form method="GET" action="{{ route('transactions.index') }}" class="grid grid-cols-2 items-end gap-3 border-b border-gray-200 p-4 lg:grid-cols-[minmax(0,1fr)_auto_auto_auto_auto_auto]">
+            <div class="col-span-2 lg:col-span-1">
+                <x-input-label for="search" :value="__('Client name')" />
+                <x-text-input id="search" name="search" type="search" class="mt-1.5 w-full" :value="request('search')" />
+            </div>
+            <div>
+                <x-input-label for="customer" :value="__('Customer')" />
+                <select id="customer" name="customer" class="field mt-1.5 w-full">
+                    <option value="">{{ __('All') }}</option>
+                    <option value="client" @selected(request('customer') === 'client')>{{ __('Clients') }}</option>
+                    <option value="walk_in" @selected(request('customer') === 'walk_in')>{{ __('Walk-in') }}</option>
                 </select>
-                <select name="trade_type" class="rounded-md border-gray-300 shadow-sm" aria-label="{{ __('Trade type') }}">
-                    <option value="">{{ __('Buy and sell') }}</option>
+            </div>
+            <div>
+                <x-input-label for="trade_type" :value="__('Trade type')" />
+                <select id="trade_type" name="trade_type" class="field mt-1.5 w-full">
+                    <option value="">{{ __('All') }}</option>
                     @foreach (\App\Enums\TradeType::cases() as $tradeType)
                         <option value="{{ $tradeType->value }}" @selected(request('trade_type') === $tradeType->value)>{{ ucwords($tradeType->value) }}</option>
                     @endforeach
                 </select>
-                <div>
-                    <x-input-label for="date_from" :value="__('From')" />
-                    <x-text-input id="date_from" name="date_from" type="date" :value="request('date_from')" />
-                </div>
-                <div>
-                    <x-input-label for="date_to" :value="__('To')" />
-                    <x-text-input id="date_to" name="date_to" type="date" :value="request('date_to')" />
-                </div>
-                <x-primary-button>{{ __('Search') }}</x-primary-button>
-            </form>
-
-            <div class="overflow-hidden rounded-lg bg-white shadow-sm">
-                @include('transactions._table', ['showRoute' => 'transactions.show', 'showCustomer' => true])
             </div>
-        </div>
-    </div>
+            <div class="min-w-0">
+                <x-input-label for="date_from" :value="__('From')" />
+                <x-text-input id="date_from" name="date_from" type="date" class="mt-1.5 w-full" :value="request('date_from')" />
+            </div>
+            <div class="min-w-0">
+                <x-input-label for="date_to" :value="__('To')" />
+                <x-text-input id="date_to" name="date_to" type="date" class="mt-1.5 w-full" :value="request('date_to')" />
+            </div>
+            <x-secondary-button type="submit" class="col-span-2 lg:col-span-1">{{ __('Search') }}</x-secondary-button>
+        </form>
+
+        @include('transactions._table', ['showRoute' => 'transactions.show', 'showCustomer' => true])
+    </x-card>
 </x-app-layout>

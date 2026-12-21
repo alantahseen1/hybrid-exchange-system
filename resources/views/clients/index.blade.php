@@ -1,56 +1,47 @@
-<x-app-layout>
-    <x-slot name="header">
-        <div class="flex items-center justify-between">
-            <h2 class="text-xl font-semibold leading-tight text-gray-800">{{ __('Clients') }}</h2>
-            <a href="{{ route('clients.create') }}" class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white">{{ __('Add client') }}</a>
-        </div>
+<x-app-layout :title="__('Clients')">
+    <x-slot name="actions">
+        <a href="{{ route('clients.create') }}" class="btn btn-primary"><x-icon name="plus" />{{ __('Add client') }}</a>
     </x-slot>
 
-    <div class="py-8">
-        <div class="mx-auto max-w-7xl space-y-4 px-4 sm:px-6 lg:px-8">
-            @if (session('success'))
-                <div class="rounded-md bg-green-50 p-4 text-sm text-green-800">{{ session('success') }}</div>
-            @endif
+    <x-alerts />
 
-            <form method="GET" action="{{ route('clients.index') }}" class="flex flex-wrap gap-3 rounded-lg bg-white p-4 shadow-sm">
-                <x-text-input name="search" type="search" :value="request('search')" placeholder="{{ __('Search name, phone, or email') }}" />
-                <select name="status" class="rounded-md border-gray-300 shadow-sm">
-                    <option value="">{{ __('All statuses') }}</option>
-                    <option value="active" @selected(request('status') === 'active')>{{ __('Active') }}</option>
-                    <option value="inactive" @selected(request('status') === 'inactive')>{{ __('Inactive') }}</option>
-                </select>
-                <x-primary-button>{{ __('Search') }}</x-primary-button>
-            </form>
+    <x-card flush>
+        <form method="GET" action="{{ route('clients.index') }}" class="flex flex-wrap gap-3 border-b border-gray-200 p-4">
+            <x-text-input name="search" type="search" class="min-w-0 flex-1 basis-60" :value="request('search')" placeholder="{{ __('Search name, phone, or email') }}" aria-label="{{ __('Search name, phone, or email') }}" />
+            <select name="status" class="field" aria-label="{{ __('Status') }}">
+                <option value="">{{ __('All statuses') }}</option>
+                <option value="active" @selected(request('status') === 'active')>{{ __('Active') }}</option>
+                <option value="inactive" @selected(request('status') === 'inactive')>{{ __('Inactive') }}</option>
+            </select>
+            <x-secondary-button type="submit">{{ __('Search') }}</x-secondary-button>
+        </form>
 
-            <div class="overflow-hidden bg-white shadow-sm sm:rounded-lg">
-                <div class="overflow-x-auto">
-                    <table class="min-w-full divide-y divide-gray-200">
-                        <thead class="bg-gray-50">
-                            <tr>
-                                <th class="px-6 py-3 text-left text-xs font-medium uppercase text-gray-500">{{ __('Name') }}</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium uppercase text-gray-500">{{ __('Phone') }}</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium uppercase text-gray-500">{{ __('Email') }}</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium uppercase text-gray-500">{{ __('Status') }}</th>
-                                <th class="px-6 py-3"></th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-gray-200">
-                            @forelse ($clients as $client)
-                                <tr>
-                                    <td class="px-6 py-4"><a class="text-indigo-600 hover:text-indigo-900" href="{{ route('clients.show', $client) }}">{{ $client->full_name }}</a></td>
-                                    <td class="px-6 py-4">{{ $client->phone }}</td>
-                                    <td class="px-6 py-4">{{ $client->email }}</td>
-                                    <td class="px-6 py-4">{{ $client->status->value }}</td>
-                                    <td class="px-6 py-4 text-right"><a class="text-indigo-600 hover:text-indigo-900" href="{{ route('clients.edit', $client) }}">{{ __('Edit') }}</a></td>
-                                </tr>
-                            @empty
-                                <tr><td colspan="5" class="px-6 py-6 text-center text-gray-500">{{ __('No clients found.') }}</td></tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-                <div class="p-4">{{ $clients->links() }}</div>
-            </div>
+        <div class="overflow-x-auto">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>{{ __('Name') }}</th>
+                        <th>{{ __('Phone') }}</th>
+                        <th>{{ __('Email') }}</th>
+                        <th>{{ __('Status') }}</th>
+                        <th><span class="sr-only">{{ __('Actions') }}</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($clients as $client)
+                        <tr>
+                            <td data-label="{{ __('Name') }}"><a class="link" href="{{ route('clients.show', $client) }}">{{ $client->full_name }}</a></td>
+                            <td data-label="{{ __('Phone') }}" class="tabular-nums">{{ $client->phone }}</td>
+                            <td data-label="{{ __('Email') }}" class="break-all">{{ $client->email }}</td>
+                            <td data-label="{{ __('Status') }}"><x-account-status :status="$client->status" /></td>
+                            <td class="text-right"><a class="link" href="{{ route('clients.edit', $client) }}">{{ __('Edit') }}</a></td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="5" class="is-empty py-10 text-center text-gray-500">{{ __('No clients found.') }}</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
         </div>
-    </div>
+        {{ $clients->links() }}
+    </x-card>
 </x-app-layout>
