@@ -191,3 +191,4 @@ CHECK YOUR WORK
 - Phase 3: staff management (owner only, /staff), client management (employee and owner, /clients), manual balance entry (balance_added), AuditLogger service. Accounts are never deleted.
 - Phase 4: reference prices. Command prices:fetch (every 6 hours) saves IQD prices to exchange_rates from RealMarketAPI (gold, silver) and ExchangeRate-API (USD to IQD). Prices are display only. Keys are in .env.
 - Phase 4: reference prices. Command prices:fetch (every 6 hours) saves IQD prices to exchange_rates from RealMarketAPI (gold, silver) and ExchangeRate-API (USD to IQD). Prices are display only. Keys are in .env.
+- Phase 5: trade requests. Clients create, view, and cancel their own requests (/client/trade-requests). Staff list, view, and cancel requests (/trade-requests). reference_price is in the unit of the counter asset. Counter asset must be a currency.
