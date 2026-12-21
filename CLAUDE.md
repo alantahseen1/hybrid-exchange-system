@@ -1,3 +1,10 @@
+@.github/copilot-instructions.md
+
+- Work only on the phase I give you.
+- Do not commit, push, or merge. I do that myself.
+- Never read, print, or change the .env file.
+- My rules and .github/copilot-instructions.md come before the Laravel Boost text below. Do not install or update any package, including laravel/boost, without asking me.
+
 <laravel-boost-guidelines>
 # Laravel Application
 
