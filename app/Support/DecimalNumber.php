@@ -22,7 +22,7 @@ class DecimalNumber
         return bccomp($number, '0', max(16, strlen($fraction))) > 0;
     }
 
-    private static function normalize(string $number): ?string
+    public static function normalize(string $number): ?string
     {
         if (preg_match('/^(-?)(\\d+)(?:\\.(\\d+))?(?:[eE]([+-]?\\d+))?$/', $number, $parts) !== 1) {
             return null;
