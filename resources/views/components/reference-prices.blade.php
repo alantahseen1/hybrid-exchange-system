@@ -9,7 +9,7 @@
                 <thead class="bg-gray-50">
                     <tr>
                         <th class="px-4 py-3 text-left font-medium text-gray-500">{{ __('Asset') }}</th>
-                        <th class="px-4 py-3 text-right font-medium text-gray-500">{{ __('Price (IQD)') }}</th>
+                        <th class="px-4 py-3 text-right font-medium text-gray-500">{{ __('Price') }}</th>
                         <th class="px-4 py-3 text-left font-medium text-gray-500">{{ __('Unit') }}</th>
                         <th class="px-4 py-3 text-left font-medium text-gray-500">{{ __('Updated') }}</th>
                     </tr>

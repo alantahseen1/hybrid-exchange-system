@@ -21,6 +21,9 @@
                     <x-nav-link :href="route('trade-requests.index')" :active="request()->routeIs('trade-requests.*')">
                         {{ __('Trade requests') }}
                     </x-nav-link>
+                    <x-nav-link :href="route('transactions.index')" :active="request()->routeIs('transactions.*')">
+                        {{ __('Transactions') }}
+                    </x-nav-link>
                     @if (Auth::guard('web')->user()->role->name === 'Office Owner')
                         <x-nav-link :href="route('staff.index')" :active="request()->routeIs('staff.*')">
                             {{ __('Staff') }}
@@ -86,6 +89,9 @@
             </x-responsive-nav-link>
             <x-responsive-nav-link :href="route('trade-requests.index')" :active="request()->routeIs('trade-requests.*')">
                 {{ __('Trade requests') }}
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('transactions.index')" :active="request()->routeIs('transactions.*')">
+                {{ __('Transactions') }}
             </x-responsive-nav-link>
             @if (Auth::guard('web')->user()->role->name === 'Office Owner')
                 <x-responsive-nav-link :href="route('staff.index')" :active="request()->routeIs('staff.*')">

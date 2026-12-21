@@ -3,7 +3,10 @@
 namespace App\View\Components;
 
 use App\Enums\AssetType;
+use App\Enums\AssetUnit;
+use App\Models\Asset;
 use App\Models\ExchangeRate;
+use App\Support\AmountFormatter;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Collection;
@@ -18,6 +21,9 @@ class ReferencePrices extends Component
 
     public function __construct()
     {
+        // Reference prices are always in IQD.
+        $iqd = new Asset(['code' => 'IQD', 'unit' => AssetUnit::Currency]);
+
         $this->prices = ExchangeRate::query()
             ->with('asset')
             ->whereNotExists(function (QueryBuilder $query): void {
@@ -36,7 +42,7 @@ class ReferencePrices extends Component
             ->get()
             ->map(fn (ExchangeRate $rate): array => [
                 'asset_name' => $rate->asset->name,
-                'price' => $this->formatPrice($rate->price),
+                'price' => AmountFormatter::amount($rate->price, $iqd),
                 'unit' => $rate->asset->asset_type === AssetType::Currency
                     ? __('per 1 USD')
                     : __('per gram'),
@@ -47,32 +53,5 @@ class ReferencePrices extends Component
     public function render(): View
     {
         return view('components.reference-prices');
-    }
-
-    private function formatPrice(string $price): string
-    {
-        [$integer, $fraction] = array_pad(explode('.', $price, 2), 2, '');
-        $integer = ltrim($integer, '0') ?: '0';
-
-        if (($fraction[0] ?? '0') >= '5') {
-            $digits = str_split($integer);
-
-            for ($index = count($digits) - 1; $index >= 0; $index--) {
-                if ($digits[$index] !== '9') {
-                    $digits[$index] = (string) ((int) $digits[$index] + 1);
-                    break;
-                }
-
-                $digits[$index] = '0';
-
-                if ($index === 0) {
-                    array_unshift($digits, '1');
-                }
-            }
-
-            $integer = implode('', $digits);
-        }
-
-        return preg_replace('/\\B(?=(\\d{3})+(?!\\d))/', ',', $integer) ?? $integer;
     }
 }

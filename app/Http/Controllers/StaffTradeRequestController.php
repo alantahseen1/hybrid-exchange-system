@@ -2,15 +2,18 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\AssetType;
 use App\Enums\AuditAction;
 use App\Enums\TradeRequestStatus;
+use App\Enums\TradeType;
 use App\Http\Requests\BazaarPriceStoreRequest;
 use App\Http\Requests\TradeRequestIndexRequest;
 use App\Models\ChatMessage;
+use App\Models\ClientBalance;
 use App\Models\TradeRequest;
 use App\Models\User;
 use App\Services\AuditLogger;
+use App\Services\TransactionRecorder;
+use App\Support\AmountFormatter;
 use App\Support\DecimalNumber;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -21,7 +24,10 @@ use Illuminate\Validation\ValidationException;
 
 class StaffTradeRequestController extends Controller
 {
-    public function __construct(private readonly AuditLogger $auditLogger) {}
+    public function __construct(
+        private readonly AuditLogger $auditLogger,
+        private readonly TransactionRecorder $transactionRecorder,
+    ) {}
 
     public function index(TradeRequestIndexRequest $request): View
     {
@@ -51,12 +57,37 @@ class StaffTradeRequestController extends Controller
             'asset',
             'counterAsset',
             'priceEnteredBy',
+            'transaction',
             'chatMessages' => fn ($query) => $query->with('sender')->orderBy('id'),
         ]);
 
         $priceTotal = $this->priceTotal($tradeRequest);
 
-        return view('trade-requests.show', compact('tradeRequest', 'priceTotal'));
+        $outgoingAsset = $tradeRequest->trade_type === TradeType::Buy
+            ? $tradeRequest->counterAsset
+            : $tradeRequest->asset;
+        $outgoingBalance = AmountFormatter::amount(
+            ClientBalance::query()
+                ->where('client_id', $tradeRequest->client_id)
+                ->where('asset_id', $outgoingAsset->id)
+                ->first()
+                ->amount ?? '0',
+            $outgoingAsset,
+        );
+
+        return view('trade-requests.show', compact('tradeRequest', 'priceTotal', 'outgoingAsset', 'outgoingBalance'));
+    }
+
+    public function complete(TradeRequest $tradeRequest): RedirectResponse
+    {
+        $staff = Auth::guard('web')->user();
+        abort_unless($staff instanceof User, 403);
+
+        $transaction = $this->transactionRecorder->complete($tradeRequest, $staff);
+
+        return redirect()
+            ->route('transactions.show', $transaction)
+            ->with('success', __('Trade completed.'));
     }
 
     public function sendPrice(BazaarPriceStoreRequest $request, TradeRequest $tradeRequest): RedirectResponse
@@ -97,24 +128,13 @@ class StaffTradeRequestController extends Controller
             ]);
             $lockedRequest->load(['asset', 'counterAsset']);
 
-            $formattedPrice = DecimalNumber::formatWithThousands($data['bazaar_price']);
-            $formattedTotal = DecimalNumber::formatWithThousands($total);
-            $formattedQuantity = DecimalNumber::formatWithThousands($lockedRequest->quantity);
-
-            if ($formattedPrice === null || $formattedTotal === null || $formattedQuantity === null) {
-                throw ValidationException::withMessages([
-                    'bazaar_price' => __('The bazaar price is invalid.'),
-                ]);
-            }
-
-            $unit = $lockedRequest->asset->asset_type === AssetType::Currency
-                ? 'currency unit'
-                : 'gram';
-            $quantityUnit = $formattedQuantity === '1' ? $unit : $unit.'s';
-            $counterCode = $lockedRequest->counterAsset->code;
-            $messageText = 'The bazaar price now is '.$formattedPrice.' '.$counterCode
-                .' per 1 '.$unit.'. Total for '.$formattedQuantity.' '.$quantityUnit
-                .': '.$formattedTotal.' '.$counterCode.'.';
+            $asset = $lockedRequest->asset;
+            $counterAsset = $lockedRequest->counterAsset;
+            $formattedPrice = AmountFormatter::amount($data['bazaar_price'], $counterAsset);
+            $formattedTotal = AmountFormatter::amount($total, $counterAsset);
+            $messageText = 'The bazaar price now is '.$formattedPrice.' per 1 '.$asset->unitLabel()
+                .'. Total for '.AmountFormatter::amount($lockedRequest->quantity, $asset)
+                .': '.$formattedTotal.'.';
 
             $message = new ChatMessage([
                 'trade_request_id' => $lockedRequest->id,
@@ -129,8 +149,8 @@ class StaffTradeRequestController extends Controller
                 $staff,
                 AuditAction::PriceSent,
                 $lockedRequest,
-                'Bazaar price '.$formattedPrice.' '.$counterCode
-                    .' per unit; total '.$formattedTotal.' '.$counterCode.'.',
+                'Bazaar price '.$formattedPrice.' per 1 '.$asset->unitLabel()
+                    .'; total '.$formattedTotal.'.',
             );
         });
 
@@ -184,6 +204,6 @@ class StaffTradeRequestController extends Controller
             $tradeRequest->bazaar_price,
         );
 
-        return $total === null ? null : DecimalNumber::formatWithThousands($total);
+        return $total === null ? null : AmountFormatter::amount($total, $tradeRequest->counterAsset);
     }
 }

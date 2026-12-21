@@ -80,7 +80,13 @@ class ClientController extends Controller
         $client->load(['balances.asset']);
         $assets = Asset::query()->orderBy('name')->get();
 
-        return view('clients.show', compact('client', 'assets'));
+        $transactions = $client->transactions()
+            ->with(['asset', 'counterAsset'])
+            ->latest()
+            ->latest('id')
+            ->paginate(15, pageName: 'transactions_page');
+
+        return view('clients.show', compact('client', 'assets', 'transactions'));
     }
 
     public function edit(Client $client): View

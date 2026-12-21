@@ -60,7 +60,7 @@ class TradeRequestPhase6Test extends TestCase
         $message = ChatMessage::query()->firstOrFail();
         $this->assertTrue($message->is_price_message);
         $this->assertSame(
-            'The bazaar price now is 1,455 IQD per 1 gram. Total for 10 grams: 14,550 IQD.',
+            'The bazaar price now is 1,455 IQD per 1 g. Total for 10 g: 14,550 IQD.',
             $message->message_text,
         );
 

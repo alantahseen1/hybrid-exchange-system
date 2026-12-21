@@ -41,7 +41,7 @@
                                     <td class="whitespace-nowrap px-6 py-4">{{ $tradeRequest->created_at->format('Y-m-d H:i') }}</td>
                                     <td class="px-6 py-4">{{ ucwords($tradeRequest->trade_type->value) }}</td>
                                     <td class="px-6 py-4">{{ $tradeRequest->asset->name }}</td>
-                                    <td class="px-6 py-4 text-right">{{ $tradeRequest->quantity }}</td>
+                                    <td class="whitespace-nowrap px-6 py-4 text-right">{{ \App\Support\AmountFormatter::amount($tradeRequest->quantity, $tradeRequest->asset) }}</td>
                                     <td class="px-6 py-4">{{ $tradeRequest->counterAsset->name }}</td>
                                     <td class="px-6 py-4">@include('trade-requests._status', ['status' => $tradeRequest->status])</td>
                                 </tr>

@@ -126,7 +126,7 @@ class ReferencePricesTest extends TestCase
 
         $this->get('/')
             ->assertOk()
-            ->assertSee('123,457')
+            ->assertSee('123,456.6 IQD')
             ->assertDontSee('123</td>')
             ->assertSee('per 1 USD')
             ->assertSee('Last updated:')

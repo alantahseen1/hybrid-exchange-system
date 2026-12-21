@@ -3,10 +3,13 @@
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\ClientTradeRequestChatController;
 use App\Http\Controllers\ClientTradeRequestController;
+use App\Http\Controllers\ClientTransactionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\StaffTradeRequestChatController;
 use App\Http\Controllers\StaffTradeRequestController;
+use App\Http\Controllers\StaffTransactionController;
+use App\Http\Controllers\WalkInTradeController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -56,11 +59,30 @@ Route::middleware(['auth:web', 'account.active:web'])->group(function () {
             Route::get('/', 'index')->name('index');
             Route::get('/{tradeRequest}', 'show')->name('show');
             Route::post('/{tradeRequest}/price', 'sendPrice')->name('price.store');
+            Route::post('/{tradeRequest}/complete', 'complete')->name('complete');
             Route::post('/{tradeRequest}/cancel', 'cancel')->name('cancel');
             Route::post('/{tradeRequest}/messages', [StaffTradeRequestChatController::class, 'store'])
                 ->name('messages.store');
             Route::get('/{tradeRequest}/messages', [StaffTradeRequestChatController::class, 'poll'])
                 ->name('messages.poll');
+        });
+
+    Route::middleware('role:Employee,Office Owner')
+        ->prefix('transactions')
+        ->name('transactions.')
+        ->group(function () {
+            Route::prefix('walk-in')
+                ->name('walk-in.')
+                ->controller(WalkInTradeController::class)
+                ->group(function () {
+                    Route::get('/create', 'create')->name('create');
+                    Route::post('/preview', 'preview')->name('preview');
+                    Route::get('/confirm/{token}', 'confirm')->whereUuid('token')->name('confirm');
+                    Route::post('/confirm/{token}', 'store')->whereUuid('token')->name('store');
+                });
+
+            Route::get('/', [StaffTransactionController::class, 'index'])->name('index');
+            Route::get('/{transaction}', [StaffTransactionController::class, 'show'])->name('show');
         });
 });
 
@@ -80,6 +102,15 @@ Route::middleware(['auth:client', 'account.active:client'])
             ->name('messages.store');
         Route::get('/{tradeRequest}/messages', [ClientTradeRequestChatController::class, 'poll'])
             ->name('messages.poll');
+    });
+
+Route::middleware(['auth:client', 'account.active:client'])
+    ->prefix('client/transactions')
+    ->name('client.transactions.')
+    ->controller(ClientTransactionController::class)
+    ->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/{transaction}', 'show')->name('show');
     });
 
 require __DIR__.'/auth.php';

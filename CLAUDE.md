@@ -1,6 +1,12 @@
 @.github/copilot-instructions.md
 
-- Work only on the phase I give you.
+- Plan and lead the remaining phases, one at a time. Start the next phase only when I say "continue".
+- Make normal technical decisions yourself and explain them briefly.
+- Ask me before: changing database tables, adding a package, adding a feature outside the objectives, or changing a rule in DECISIONS.
+- Test everything yourself. Do not give me test checklists. If you truly cannot test something, say so clearly and give me only that one step.
+- Never run migrate:fresh or any other destructive command on my development database (hybrid_exchange).
+- End each phase in simple English: what was built, what you tested and the results, what was not tested, and the exact git commands for me to commit, push, and merge.
+- Update CURRENT STATE in .github/copilot-instructions.md at the end of each phase.
 - Do not commit, push, or merge. I do that myself.
 - Never read, print, or change the .env file.
 - My rules and .github/copilot-instructions.md come before the Laravel Boost text below. Do not install or update any package, including laravel/boost, without asking me.

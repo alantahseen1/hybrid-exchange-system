@@ -29,12 +29,12 @@
                     </div>
                     <div><dt class="text-sm text-gray-500">{{ __('Trade type') }}</dt><dd>{{ ucwords($tradeRequest->trade_type->value) }}</dd></div>
                     <div><dt class="text-sm text-gray-500">{{ __('Asset') }}</dt><dd>{{ $tradeRequest->asset->name }} ({{ $tradeRequest->asset->code }})</dd></div>
-                    <div><dt class="text-sm text-gray-500">{{ __('Quantity') }}</dt><dd>{{ $tradeRequest->quantity }}</dd></div>
+                    <div><dt class="text-sm text-gray-500">{{ __('Quantity') }}</dt><dd>{{ \App\Support\AmountFormatter::amount($tradeRequest->quantity, $tradeRequest->asset) }}</dd></div>
                     <div><dt class="text-sm text-gray-500">{{ __('Counter asset') }}</dt><dd>{{ $tradeRequest->counterAsset->name }} ({{ $tradeRequest->counterAsset->code }})</dd></div>
-                    <div><dt class="text-sm text-gray-500">{{ __('Reference price') }}</dt><dd>{{ $tradeRequest->reference_price }}</dd></div>
+                    <div><dt class="text-sm text-gray-500">{{ __('Reference price') }}</dt><dd>{{ \App\Support\AmountFormatter::price($tradeRequest->reference_price, $tradeRequest->asset, $tradeRequest->counterAsset) }}</dd></div>
                     <div><dt class="text-sm text-gray-500">{{ __('Client decision') }}</dt><dd>{{ ucwords($tradeRequest->client_decision->value) }}</dd></div>
-                    <div><dt class="text-sm text-gray-500">{{ __('Bazaar price') }}</dt><dd>{{ $tradeRequest->bazaar_price ?? __('Not set') }}</dd></div>
-                    <div><dt class="text-sm text-gray-500">{{ __('Exact total') }}</dt><dd>{{ $priceTotal ?? __('Not set') }} {{ $tradeRequest->counterAsset->code }}</dd></div>
+                    <div><dt class="text-sm text-gray-500">{{ __('Bazaar price') }}</dt><dd>{{ $tradeRequest->bazaar_price === null ? __('Not set') : \App\Support\AmountFormatter::price($tradeRequest->bazaar_price, $tradeRequest->asset, $tradeRequest->counterAsset) }}</dd></div>
+                    <div><dt class="text-sm text-gray-500">{{ __('Exact total') }}</dt><dd>{{ $priceTotal ?? __('Not set') }}</dd></div>
                     <div><dt class="text-sm text-gray-500">{{ __('Price entered by') }}</dt><dd>{{ $tradeRequest->priceEnteredBy?->full_name ?? __('Not set') }}</dd></div>
                     <div><dt class="text-sm text-gray-500">{{ __('Price sent at') }}</dt><dd>{{ $tradeRequest->price_sent_at?->format('Y-m-d H:i') ?? __('Not set') }}</dd></div>
                     <div><dt class="text-sm text-gray-500">{{ __('Decision at') }}</dt><dd>{{ $tradeRequest->decision_at?->format('Y-m-d H:i') ?? __('Not set') }}</dd></div>
@@ -47,8 +47,8 @@
                         <p class="mt-2 text-sm text-gray-600">
                             {{ __('Asset') }}: {{ $tradeRequest->asset->name }} ({{ $tradeRequest->asset->code }}),
                             {{ __('Counter asset') }}: {{ $tradeRequest->counterAsset->name }} ({{ $tradeRequest->counterAsset->code }}),
-                            {{ __('Quantity') }}: {{ $tradeRequest->quantity }},
-                            {{ __('Saved reference price') }}: {{ $tradeRequest->reference_price }}
+                            {{ __('Quantity') }}: {{ \App\Support\AmountFormatter::amount($tradeRequest->quantity, $tradeRequest->asset) }},
+                            {{ __('Saved reference price') }}: {{ \App\Support\AmountFormatter::price($tradeRequest->reference_price, $tradeRequest->asset, $tradeRequest->counterAsset) }}
                         </p>
                         <form method="POST" action="{{ route('trade-requests.price.store', $tradeRequest) }}" class="mt-4">
                             @csrf
@@ -66,13 +66,37 @@
                                     required
                                 />
                                 <span class="whitespace-nowrap text-sm text-gray-600">
-                                    {{ $tradeRequest->counterAsset->code }} / 1 {{ $tradeRequest->asset->asset_type->value === 'currency' ? __('currency unit') : __('gram') }}
+                                    {{ $tradeRequest->counterAsset->unitLabel() }} / {{ $tradeRequest->asset->unitLabel() }}
                                 </span>
                             </div>
                             <x-input-error :messages="$errors->get('bazaar_price')" class="mt-2" />
                             <div class="mt-4"><x-primary-button>{{ __('Send price') }}</x-primary-button></div>
                         </form>
                     </section>
+                @endif
+
+                @if ($tradeRequest->status->value === 'accepted')
+                    <section class="mt-6 rounded-md border border-indigo-200 bg-indigo-50 p-5">
+                        <h4 class="font-medium text-gray-900">{{ __('Complete the trade') }}</h4>
+                        <dl class="mt-4 grid gap-4 sm:grid-cols-3">
+                            <div><dt class="text-sm text-gray-500">{{ __('Asset going out') }}</dt><dd>{{ $outgoingAsset->name }} ({{ $outgoingAsset->code }})</dd></div>
+                            <div>
+                                <dt class="text-sm text-gray-500">{{ __('Required amount') }}</dt>
+                                <dd>{{ $tradeRequest->trade_type->value === 'buy' ? $priceTotal : \App\Support\AmountFormatter::amount($tradeRequest->quantity, $tradeRequest->asset) }}</dd>
+                            </div>
+                            <div><dt class="text-sm text-gray-500">{{ __('Current client balance') }}</dt><dd>{{ $outgoingBalance }}</dd></div>
+                        </dl>
+                        <form method="POST" action="{{ route('trade-requests.complete', $tradeRequest) }}" class="mt-5" onsubmit="return confirm('{{ __('Complete this trade and update the client balances? This cannot be undone.') }}')">
+                            @csrf
+                            <x-primary-button>{{ __('Complete trade') }}</x-primary-button>
+                        </form>
+                    </section>
+                @endif
+
+                @if ($tradeRequest->transaction)
+                    <p class="mt-6 text-sm">
+                        <a href="{{ route('transactions.show', $tradeRequest->transaction) }}" class="text-indigo-600 hover:text-indigo-900">{{ __('View transaction #:number', ['number' => $tradeRequest->transaction->id]) }}</a>
+                    </p>
                 @endif
 
                 @if (in_array($tradeRequest->status->value, ['new', 'price_sent', 'accepted'], true))

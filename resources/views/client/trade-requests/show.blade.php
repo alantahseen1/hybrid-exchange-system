@@ -37,12 +37,12 @@
                 <dl class="mt-6 grid gap-5 sm:grid-cols-2">
                     <div><dt class="text-sm text-gray-500">{{ __('Trade type') }}</dt><dd>{{ ucwords($tradeRequest->trade_type->value) }}</dd></div>
                     <div><dt class="text-sm text-gray-500">{{ __('Asset') }}</dt><dd>{{ $tradeRequest->asset->name }} ({{ $tradeRequest->asset->code }})</dd></div>
-                    <div><dt class="text-sm text-gray-500">{{ __('Quantity') }}</dt><dd>{{ $tradeRequest->quantity }}</dd></div>
+                    <div><dt class="text-sm text-gray-500">{{ __('Quantity') }}</dt><dd>{{ \App\Support\AmountFormatter::amount($tradeRequest->quantity, $tradeRequest->asset) }}</dd></div>
                     <div><dt class="text-sm text-gray-500">{{ __('Counter asset') }}</dt><dd>{{ $tradeRequest->counterAsset->name }} ({{ $tradeRequest->counterAsset->code }})</dd></div>
-                    <div><dt class="text-sm text-gray-500">{{ __('Reference price') }}</dt><dd>{{ $tradeRequest->reference_price }}</dd></div>
+                    <div><dt class="text-sm text-gray-500">{{ __('Reference price') }}</dt><dd>{{ \App\Support\AmountFormatter::price($tradeRequest->reference_price, $tradeRequest->asset, $tradeRequest->counterAsset) }}</dd></div>
                     <div><dt class="text-sm text-gray-500">{{ __('Client decision') }}</dt><dd>{{ ucwords($tradeRequest->client_decision->value) }}</dd></div>
-                    <div><dt class="text-sm text-gray-500">{{ __('Bazaar price') }}</dt><dd>{{ $tradeRequest->bazaar_price ?? __('Not set') }}</dd></div>
-                    <div><dt class="text-sm text-gray-500">{{ __('Exact total') }}</dt><dd>{{ $priceTotal ?? __('Not set') }} {{ $tradeRequest->counterAsset->code }}</dd></div>
+                    <div><dt class="text-sm text-gray-500">{{ __('Bazaar price') }}</dt><dd>{{ $tradeRequest->bazaar_price === null ? __('Not set') : \App\Support\AmountFormatter::price($tradeRequest->bazaar_price, $tradeRequest->asset, $tradeRequest->counterAsset) }}</dd></div>
+                    <div><dt class="text-sm text-gray-500">{{ __('Exact total') }}</dt><dd>{{ $priceTotal ?? __('Not set') }}</dd></div>
                     <div><dt class="text-sm text-gray-500">{{ __('Price sent at') }}</dt><dd>{{ $tradeRequest->price_sent_at?->format('Y-m-d H:i') ?? __('Not set') }}</dd></div>
                     <div><dt class="text-sm text-gray-500">{{ __('Decision at') }}</dt><dd>{{ $tradeRequest->decision_at?->format('Y-m-d H:i') ?? __('Not set') }}</dd></div>
                     <div><dt class="text-sm text-gray-500">{{ __('Created at') }}</dt><dd>{{ $tradeRequest->created_at->format('Y-m-d H:i') }}</dd></div>
@@ -57,15 +57,15 @@
                         <dl class="mt-4 grid gap-4 sm:grid-cols-3">
                             <div>
                                 <dt class="text-sm text-gray-500">{{ __('Price per unit') }}</dt>
-                                <dd>{{ $tradeRequest->bazaar_price }} {{ $tradeRequest->counterAsset->code }}</dd>
+                                <dd>{{ \App\Support\AmountFormatter::price($tradeRequest->bazaar_price, $tradeRequest->asset, $tradeRequest->counterAsset) }}</dd>
                             </div>
                             <div>
                                 <dt class="text-sm text-gray-500">{{ __('Quantity') }}</dt>
-                                <dd>{{ $tradeRequest->quantity }}</dd>
+                                <dd>{{ \App\Support\AmountFormatter::amount($tradeRequest->quantity, $tradeRequest->asset) }}</dd>
                             </div>
                             <div>
                                 <dt class="text-sm text-gray-500">{{ __('Exact total') }}</dt>
-                                <dd>{{ $priceTotal }} {{ $tradeRequest->counterAsset->code }}</dd>
+                                <dd>{{ $priceTotal }}</dd>
                             </div>
                         </dl>
                         <div class="mt-5 flex flex-wrap gap-3">

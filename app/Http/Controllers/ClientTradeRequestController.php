@@ -14,6 +14,7 @@ use App\Models\Client;
 use App\Models\TradeRequest;
 use App\Services\AuditLogger;
 use App\Services\ReferencePriceResolver;
+use App\Support\AmountFormatter;
 use App\Support\DecimalNumber;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -46,13 +47,8 @@ class ClientTradeRequestController extends Controller
     {
         $assets = Asset::query()->orderBy('name')->get();
         $counterAssets = $assets->where('asset_type', AssetType::Currency);
-        $assetUnits = $assets->mapWithKeys(static fn (Asset $asset): array => [
-            (string) $asset->id => $asset->asset_type === AssetType::Currency
-                ? __('currency units')
-                : __('grams'),
-        ]);
 
-        return view('client.trade-requests.create', compact('assets', 'counterAssets', 'assetUnits'));
+        return view('client.trade-requests.create', compact('assets', 'counterAssets'));
     }
 
     public function store(TradeRequestStoreRequest $request): RedirectResponse
@@ -228,6 +224,6 @@ class ClientTradeRequestController extends Controller
             $tradeRequest->bazaar_price,
         );
 
-        return $total === null ? null : DecimalNumber::formatWithThousands($total);
+        return $total === null ? null : AmountFormatter::amount($total, $tradeRequest->counterAsset);
     }
 }

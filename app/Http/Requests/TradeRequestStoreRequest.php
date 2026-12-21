@@ -35,27 +35,17 @@ class TradeRequestStoreRequest extends FormRequest
                 'required',
                 'numeric',
                 'gt:0',
-                Rule::when(
-                    $this->isIqdAsset(),
-                    ['lte:1000000000'],
-                    ['lte:1000000'],
-                ),
+                'lte:'.$this->maxQuantity(),
                 'decimal:0,4',
             ],
         ];
     }
 
-    private function isIqdAsset(): bool
+    private function maxQuantity(): string
     {
         $assetId = $this->input('asset_id');
+        $asset = is_int($assetId) || is_string($assetId) ? Asset::query()->find($assetId) : null;
 
-        if (! is_int($assetId) && ! is_string($assetId)) {
-            return false;
-        }
-
-        return Asset::query()
-            ->whereKey($assetId)
-            ->where('code', 'IQD')
-            ->exists();
+        return $asset?->maxTradeQuantity() ?? Asset::MAX_TRADE_QUANTITY;
     }
 }

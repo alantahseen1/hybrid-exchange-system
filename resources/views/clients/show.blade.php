@@ -32,30 +32,9 @@
                 </dl>
             </section>
 
-            <section class="overflow-hidden rounded-lg bg-white shadow-sm">
-                <div class="p-6">
-                    <h3 class="text-lg font-medium text-gray-900">{{ __('Current balances') }}</h3>
-                </div>
-                <div class="overflow-x-auto">
-                    <table class="min-w-full divide-y divide-gray-200">
-                        <thead class="bg-gray-50">
-                            <tr>
-                                <th class="px-6 py-3 text-left text-xs font-medium uppercase text-gray-500">{{ __('Asset') }}</th>
-                                <th class="px-6 py-3 text-right text-xs font-medium uppercase text-gray-500">{{ __('Amount') }}</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-gray-200">
-                            @forelse ($client->balances as $balance)
-                                <tr>
-                                    <td class="px-6 py-4">{{ $balance->asset->name }} ({{ $balance->asset->code }})</td>
-                                    <td class="px-6 py-4 text-right">{{ $balance->amount }}</td>
-                                </tr>
-                            @empty
-                                <tr><td colspan="2" class="px-6 py-6 text-center text-gray-500">{{ __('No balances recorded.') }}</td></tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
+            <section class="rounded-lg bg-white p-6 shadow-sm">
+                <h3 class="mb-4 text-lg font-medium text-gray-900">{{ __('Current balances') }}</h3>
+                <x-balances :balances="$client->balances" />
             </section>
 
             <section class="rounded-lg bg-white p-6 shadow-sm">
@@ -88,6 +67,13 @@
                 @else
                     <p class="mt-2 text-sm text-gray-600">{{ __('Balance entries are unavailable for inactive clients.') }}</p>
                 @endif
+            </section>
+
+            <section class="overflow-hidden rounded-lg bg-white shadow-sm">
+                <div class="p-6">
+                    <h3 class="text-lg font-medium text-gray-900">{{ __('Transaction history') }}</h3>
+                </div>
+                @include('transactions._table', ['showRoute' => 'transactions.show', 'showCustomer' => false])
             </section>
         </div>
     </div>

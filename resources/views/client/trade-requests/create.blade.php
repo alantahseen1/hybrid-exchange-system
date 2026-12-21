@@ -31,33 +31,7 @@
                         <x-input-error :messages="$errors->get('trade_type')" class="mt-2" />
                     </div>
 
-                    <div x-data="{ unit: 'currency units', assetUnits: @js($assetUnits) }">
-                        <x-input-label for="asset_id" :value="__('Asset')" />
-                        <select
-                            id="asset_id"
-                            name="asset_id"
-                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm"
-                            required
-                            x-on:change="unit = assetUnits[$event.target.value] ?? 'currency units'"
-                        >
-                            <option value="">{{ __('Choose an asset') }}</option>
-                            @foreach ($assets as $asset)
-                                <option value="{{ $asset->id }}" @selected(old('asset_id') == $asset->id)>
-                                    {{ $asset->name }} ({{ $asset->code }})
-                                </option>
-                            @endforeach
-                        </select>
-                        <x-input-error :messages="$errors->get('asset_id')" class="mt-2" />
-
-                        <div class="mt-4">
-                            <x-input-label for="quantity" :value="__('Quantity')" />
-                            <div class="mt-1 flex items-center gap-3">
-                                <x-text-input id="quantity" name="quantity" type="number" min="0.0001" max="1000000" step="0.0001" class="block w-full" :value="old('quantity')" required />
-                                <span class="whitespace-nowrap text-sm text-gray-600" x-text="unit"></span>
-                            </div>
-                            <x-input-error :messages="$errors->get('quantity')" class="mt-2" />
-                        </div>
-                    </div>
+                    <x-asset-quantity-fields :assets="$assets" />
 
                     <div>
                         <x-input-label for="counter_asset_id" :value="__('Counter asset')" />

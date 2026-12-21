@@ -12,6 +12,11 @@ class Asset extends Model
 {
     use HasFactory;
 
+    /** The largest quantity of one trade, for every asset except IQD. */
+    public const string MAX_TRADE_QUANTITY = '1000000';
+
+    public const string MAX_IQD_TRADE_QUANTITY = '1000000000';
+
     public $timestamps = false;
 
     protected $fillable = [
@@ -32,6 +37,17 @@ class Asset extends Model
             'unit' => AssetUnit::class,
             'purity' => 'integer',
         ];
+    }
+
+    public function maxTradeQuantity(): string
+    {
+        return $this->code === 'IQD' ? self::MAX_IQD_TRADE_QUANTITY : self::MAX_TRADE_QUANTITY;
+    }
+
+    /** The unit shown to people: the currency code, or "g" for gold and silver. */
+    public function unitLabel(): string
+    {
+        return $this->unit === AssetUnit::Gram ? 'g' : $this->code;
     }
 
     /**
