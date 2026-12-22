@@ -15,7 +15,7 @@
                 <select id="actor_type" name="actor_type" class="field mt-1.5 w-full">
                     <option value="">{{ __('All') }}</option>
                     @foreach (ActorType::cases() as $actorType)
-                        <option value="{{ $actorType->value }}" @selected(request('actor_type') === $actorType->value)>{{ ucwords($actorType->value) }}</option>
+                        <option value="{{ $actorType->value }}" @selected(request('actor_type') === $actorType->value)>{{ __($actorType->label()) }}</option>
                     @endforeach
                 </select>
             </div>
@@ -64,11 +64,11 @@
                             };
                         @endphp
                         <tr>
-                            <td data-label="{{ __('Date') }}" class="num whitespace-nowrap">{{ $auditLog->created_at->format('Y-m-d H:i:s') }}</td>
+                            <td data-label="{{ __('Date') }}" class="num whitespace-nowrap"><x-date-time :value="$auditLog->created_at" format="Y-m-d H:i:s" /></td>
                             <td data-label="{{ __('Person') }}">
                                 <span>
                                     <span class="font-medium">{{ $auditLog->actor?->full_name ?? '#'.$auditLog->actor_id }}</span>
-                                    <span class="block text-xs text-gray-500">{{ __(ucwords($auditLog->actor_type->value)) }}</span>
+                                    <span class="block text-xs text-gray-500">{{ __($auditLog->actor_type->label()) }}</span>
                                 </span>
                             </td>
                             <td data-label="{{ __('Action') }}">{{ __($auditLog->action->label()) }}</td>
@@ -79,7 +79,7 @@
                                     {{ $recordLabel }}
                                 @endif
                             </td>
-                            <td data-label="{{ __('Details') }}"><span class="min-w-0 break-words">{{ $auditLog->details ?? '-' }}</span></td>
+                            <td data-label="{{ __('Details') }}"><span dir="auto" class="min-w-0 break-words">{{ $auditLog->details ?? '-' }}</span></td>
                         </tr>
                     @empty
                         <tr><td colspan="5" class="is-empty py-10 text-center text-gray-500">{{ __('No audit log entries found.') }}</td></tr>

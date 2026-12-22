@@ -27,7 +27,7 @@ class ClientTradeRequestChatController extends Controller
         );
 
         return response()->json([
-            'message' => $this->chatService->serialize($message),
+            'message' => $this->chatService->serialize($message, $tradeRequest),
         ], 201);
     }
 
@@ -45,7 +45,7 @@ class ClientTradeRequestChatController extends Controller
         return response()->json([
             'status' => $tradeRequest->status->value,
             'messages' => $messages->map(
-                fn ($message): array => $this->chatService->serialize($message),
+                fn ($message): array => $this->chatService->serialize($message, $tradeRequest),
             )->values(),
         ]);
     }

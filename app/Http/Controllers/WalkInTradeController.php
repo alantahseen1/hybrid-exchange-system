@@ -6,6 +6,7 @@ use App\Enums\AssetType;
 use App\Http\Requests\WalkInTradeStoreRequest;
 use App\Models\Asset;
 use App\Models\User;
+use App\Services\OfficeDollarPrices;
 use App\Services\TransactionRecorder;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -22,7 +23,10 @@ use Throwable;
  */
 class WalkInTradeController extends Controller
 {
-    public function __construct(private readonly TransactionRecorder $transactionRecorder) {}
+    public function __construct(
+        private readonly TransactionRecorder $transactionRecorder,
+        private readonly OfficeDollarPrices $officePrices,
+    ) {}
 
     public function create(Request $request): View
     {
@@ -31,7 +35,9 @@ class WalkInTradeController extends Controller
         $draftToken = $request->query('draft');
         $draft = is_string($draftToken) ? $this->draft($draftToken) : null;
 
-        return view('transactions.walk-in.create', compact('assets', 'counterAssets', 'draft'));
+        $officePrices = $this->officePrices->latest();
+
+        return view('transactions.walk-in.create', compact('assets', 'counterAssets', 'draft', 'officePrices'));
     }
 
     public function preview(WalkInTradeStoreRequest $request): RedirectResponse

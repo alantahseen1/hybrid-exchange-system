@@ -13,7 +13,7 @@
                         'bg-gold-400' => $balance->asset->asset_type->value === 'gold',
                         'bg-gray-400' => $balance->asset->asset_type->value === 'silver',
                     ])></span>
-                    {{ $balance->asset->name }}
+                    {{ __($balance->asset->name) }}
                 </dt>
                 <dd class="mt-1.5 break-words text-2xl font-semibold tabular-nums text-gray-900">{{ \App\Support\AmountFormatter::amount($balance->amount, $balance->asset) }}</dd>
             </div>

@@ -61,7 +61,8 @@ class ClientTradeRequestController extends Controller
         $counterAsset = Asset::query()->findOrFail($data['counter_asset_id']);
 
         $tradeRequest = DB::transaction(function () use ($client, $asset, $counterAsset, $data): TradeRequest {
-            $referencePrice = $this->referencePriceResolver->resolve($asset, $counterAsset);
+            $tradeType = TradeType::from($data['trade_type']);
+            $referencePrice = $this->referencePriceResolver->resolve($asset, $counterAsset, $tradeType);
 
             if ($referencePrice === null) {
                 throw ValidationException::withMessages([
@@ -71,7 +72,7 @@ class ClientTradeRequestController extends Controller
 
             $tradeRequest = TradeRequest::query()->create([
                 'client_id' => $client->id,
-                'trade_type' => $data['trade_type'],
+                'trade_type' => $tradeType,
                 'asset_id' => $asset->id,
                 'counter_asset_id' => $counterAsset->id,
                 'quantity' => $data['quantity'],
@@ -80,7 +81,6 @@ class ClientTradeRequestController extends Controller
                 'status' => TradeRequestStatus::New,
             ]);
 
-            $tradeType = TradeType::from($data['trade_type']);
             $details = $tradeType->value.' '.$data['quantity'].' '.$asset->name
                 .($tradeType === TradeType::Buy ? ', pay in ' : ', receive in ')
                 .$counterAsset->code;

@@ -11,6 +11,8 @@
     data-last-id="{{ $lastMessageId }}"
     data-poll-url="{{ $pollUrl }}"
     data-send-url="{{ $sendUrl }}"
+    data-empty-text="{{ __('Message text is required.') }}"
+    data-failed-text="{{ __('The message could not be sent.') }}"
 >
     <h2 class="border-b border-gray-200 p-5 text-base font-semibold text-gray-900">{{ __('Chat') }}</h2>
 
@@ -22,9 +24,9 @@
             >
                 <div class="chat-meta">
                     <span class="font-medium">{{ $message->sender->full_name }}</span>
-                    <time>{{ $message->sent_at->format('Y-m-d H:i') }}</time>
+                    <x-date-time :value="$message->sent_at" />
                 </div>
-                <p class="whitespace-pre-wrap break-words text-sm">{{ $message->message_text }}</p>
+                <p dir="auto" class="whitespace-pre-wrap break-words text-sm">{{ $message->textFor($tradeRequest) }}</p>
             </div>
         @empty
             <p data-no-messages class="py-8 text-center text-sm text-gray-500">{{ __('No messages yet.') }}</p>
@@ -43,6 +45,7 @@
                     maxlength="1000"
                     required
                     placeholder="{{ __('Write a message') }}"
+                    dir="auto"
                     class="field block w-full min-w-0 resize-none [field-sizing:content] max-h-40"
                 ></textarea>
                 <x-primary-button>{{ __('Send') }}</x-primary-button>

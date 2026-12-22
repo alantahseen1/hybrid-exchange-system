@@ -131,9 +131,9 @@ class ReferencePricesTest extends TestCase
 
         $this->get('/')
             ->assertOk()
-            ->assertSee('123,456.6 IQD')
+            ->assertSee('12,345,660 IQD')
             ->assertDontSee('123</td>')
-            ->assertSee('per 1 USD')
+            ->assertSee('per 100 USD')
             ->assertSee('Last updated:')
             ->assertSee('Reference prices only. Trades use the real local bazaar price confirmed by the office.')
             ->assertSee('Gold and silver markets close on weekends and holidays, so the last price may be from the previous trading day.')
@@ -170,7 +170,7 @@ class ReferencePricesTest extends TestCase
 
         $this->get('/')
             ->assertOk()
-            ->assertSee('1,500')
+            ->assertSee('150,000 IQD')
             ->assertSee('Reference prices only. Trades use the real local bazaar price confirmed by the office.')
             ->assertSee('Gold and silver markets close on weekends and holidays, so the last price may be from the previous trading day.');
 
@@ -178,7 +178,7 @@ class ReferencePricesTest extends TestCase
         $this->actingAs($staff, 'web')
             ->get('/dashboard')
             ->assertOk()
-            ->assertSee('1,500')
+            ->assertSee('150,000 IQD')
             ->assertSee('Reference prices only. Trades use the real local bazaar price confirmed by the office.')
             ->assertSee('Gold and silver markets close on weekends and holidays, so the last price may be from the previous trading day.');
 
@@ -186,9 +186,30 @@ class ReferencePricesTest extends TestCase
         $this->actingAs($client, 'client')
             ->get('/client/dashboard')
             ->assertOk()
-            ->assertSee('1,500')
+            ->assertSee('150,000 IQD')
             ->assertSee('Reference prices only. Trades use the real local bazaar price confirmed by the office.')
             ->assertSee('Gold and silver markets close on weekends and holidays, so the last price may be from the previous trading day.');
+    }
+
+    public function test_gold_is_shown_per_mithqal_and_silver_per_gram(): void
+    {
+        $prices = ['GOLD24K' => '177254.5198', 'GOLD21K' => '155097.7048', 'GOLD18K' => '132940.8898', 'SILVER999' => '2078.4407'];
+        foreach ($prices as $code => $price) {
+            ExchangeRate::query()->create([
+                'asset_id' => Asset::query()->where('code', $code)->firstOrFail()->id,
+                'price' => $price,
+                'fetched_at' => now(),
+            ]);
+        }
+
+        $this->get('/')->assertOk()->assertSeeInOrder([
+            'Gold 24K', '886,272.599 IQD', 'per mithqal (5 g)', '177,254.5198 IQD per gram',
+            'Gold 21K', '775,488.524 IQD', 'per mithqal (5 g)', '155,097.7048 IQD per gram',
+            'Gold 18K', '664,704.449 IQD', 'per mithqal (5 g)', '132,940.8898 IQD per gram',
+            'Silver 999', '2,078.4407 IQD', 'per gram',
+        ]);
+        // The saved price stays the price of one gram.
+        $this->assertDatabaseHas('exchange_rates', ['price' => '155097.7048']);
     }
 
     public function test_prices_are_cached_and_a_new_fetch_shows_the_new_prices(): void
@@ -198,10 +219,10 @@ class ReferencePricesTest extends TestCase
             'price' => '1450.5000',
             'fetched_at' => now()->subDay(),
         ]);
-        $this->get('/')->assertSee('1,450.5 IQD');
+        $this->get('/')->assertSee('145,050 IQD');
 
         DB::enableQueryLog();
-        $this->get('/')->assertSee('1,450.5 IQD');
+        $this->get('/')->assertSee('145,050 IQD');
         $this->assertSame([], array_filter(
             array_column(DB::getQueryLog(), 'query'),
             static fn (string $query): bool => str_contains($query, 'exchange_rates'),
@@ -212,7 +233,7 @@ class ReferencePricesTest extends TestCase
 
         $this->get('/')
             ->assertSee('1,851.8519 IQD')
-            ->assertDontSee('1,450.5 IQD');
+            ->assertDontSee('145,050 IQD');
     }
 
     public function test_a_recent_dollar_rate_is_used_again_and_fetched_after_six_hours(): void

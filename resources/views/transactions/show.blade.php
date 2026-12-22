@@ -22,7 +22,7 @@
                 <x-fact :label="__('Trade request')"><a href="{{ route('trade-requests.show', $transaction->trade_request_id) }}" class="link">#{{ $transaction->trade_request_id }}</a></x-fact>
             @endif
             <x-fact :label="__('Executed by')">{{ $transaction->executedBy->full_name }}</x-fact>
-            <x-fact :label="__('Date')">{{ $transaction->created_at->format('Y-m-d H:i') }}</x-fact>
+            <x-fact :label="__('Date')"><x-date-time :value="$transaction->created_at" /></x-fact>
         </dl>
     </x-card>
 </x-app-layout>

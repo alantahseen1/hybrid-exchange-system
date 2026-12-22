@@ -29,10 +29,11 @@
 
         <div class="flex min-w-0 items-center gap-2">
             <span class="hidden truncate text-sm text-brand-100 lg:block">{{ Auth::guard('client')->user()->full_name }}</span>
+            <x-language-switch class="text-brand-100 hover:bg-brand-800 hover:text-white" />
             <form method="POST" action="{{ route('client.logout') }}">
                 @csrf
                 <button type="submit" class="flex min-h-11 items-center gap-2 whitespace-nowrap rounded-lg px-3 text-sm font-medium text-brand-100 transition-colors hover:bg-brand-800 hover:text-white">
-                    <x-icon name="logout" class="h-4 w-4" />{{ __('Log out') }}
+                    <x-icon name="logout" class="h-4 w-4" /><span class="max-sm:sr-only">{{ __('Log out') }}</span>
                 </button>
             </form>
         </div>

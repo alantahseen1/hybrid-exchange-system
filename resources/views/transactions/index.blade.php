@@ -24,7 +24,7 @@
                 <select id="trade_type" name="trade_type" class="field mt-1.5 w-full">
                     <option value="">{{ __('All') }}</option>
                     @foreach (\App\Enums\TradeType::cases() as $tradeType)
-                        <option value="{{ $tradeType->value }}" @selected(request('trade_type') === $tradeType->value)>{{ ucwords($tradeType->value) }}</option>
+                        <option value="{{ $tradeType->value }}" @selected(request('trade_type') === $tradeType->value)>{{ __(ucwords($tradeType->value)) }}</option>
                     @endforeach
                 </select>
             </div>

@@ -17,9 +17,12 @@
                         @csrf
                         <x-input-label for="bazaar_price" :value="__('Bazaar price')" />
                         <div class="mt-1.5 flex items-center gap-3">
-                            <x-text-input id="bazaar_price" name="bazaar_price" type="number" inputmode="decimal" min="0.0001" max="1000000000" step="0.0001" class="block w-full min-w-0" :value="old('bazaar_price')" required />
+                            <x-text-input id="bazaar_price" name="bazaar_price" type="number" inputmode="decimal" min="0.0001" max="1000000000" step="0.0001" class="block w-full min-w-0" :value="old('bazaar_price', $officePrice['price'] ?? '')" required />
                             <span class="whitespace-nowrap font-medium text-gray-600">{{ $tradeRequest->counterAsset->unitLabel() }} / {{ $tradeRequest->asset->unitLabel() }}</span>
                         </div>
+                        @if ($officePrice)
+                            <p class="mt-2 text-sm text-gray-600">{!! __('Office price saved at :time. You can change it.', ['time' => '<time dir="ltr" class="whitespace-nowrap">'.e($officePrice['saved_at']->format('Y-m-d H:i')).'</time>']) !!}</p>
+                        @endif
                         <x-input-error :messages="$errors->get('bazaar_price')" class="mt-2" />
                         <div class="mt-4">
                             <p class="text-sm text-gray-600">
@@ -35,7 +38,7 @@
             @if ($tradeRequest->status->value === 'accepted')
                 <x-card :title="__('Complete the trade')" class="border-brand-300">
                     <dl class="grid gap-4 sm:grid-cols-2">
-                        <x-fact :label="__('Asset going out')" class="sm:col-span-2">{{ $outgoingAsset->name }} ({{ $outgoingAsset->code }})</x-fact>
+                        <x-fact :label="__('Asset going out')" class="sm:col-span-2">{{ __($outgoingAsset->name) }} ({{ $outgoingAsset->code }})</x-fact>
                         <x-fact :label="__('Required amount')">{{ $tradeRequest->trade_type->value === 'buy' ? $priceTotal : AmountFormatter::amount($tradeRequest->quantity, $tradeRequest->asset) }}</x-fact>
                         <x-fact :label="__('Current client balance')">{{ $outgoingBalance }}</x-fact>
                     </dl>
@@ -59,18 +62,18 @@
                 @endif
                 <dl class="grid grid-cols-2 gap-x-4 gap-y-5">
                     <x-fact :label="__('Client')"><a href="{{ route('clients.show', $tradeRequest->client) }}" class="link">{{ $tradeRequest->client->full_name }}</a></x-fact>
-                    <x-fact :label="__('Trade type')">{{ ucwords($tradeRequest->trade_type->value) }}</x-fact>
-                    <x-fact :label="__('Asset')">{{ $tradeRequest->asset->name }} ({{ $tradeRequest->asset->code }})</x-fact>
+                    <x-fact :label="__('Trade type')">{{ __(ucwords($tradeRequest->trade_type->value)) }}</x-fact>
+                    <x-fact :label="__('Asset')">{{ __($tradeRequest->asset->name) }} ({{ $tradeRequest->asset->code }})</x-fact>
                     <x-fact :label="__('Quantity')">{{ AmountFormatter::amount($tradeRequest->quantity, $tradeRequest->asset) }}</x-fact>
                     <x-fact :label="__('Bazaar price')">{{ $tradeRequest->bazaar_price === null ? __('Not set') : AmountFormatter::price($tradeRequest->bazaar_price, $tradeRequest->asset, $tradeRequest->counterAsset) }}</x-fact>
                     <x-fact :label="__('Exact total')">{{ $priceTotal ?? __('Not set') }}</x-fact>
                     <x-fact :label="__('Reference price')">{{ AmountFormatter::price($tradeRequest->reference_price, $tradeRequest->asset, $tradeRequest->counterAsset) }}</x-fact>
-                    <x-fact :label="__('Counter asset')">{{ $tradeRequest->counterAsset->name }} ({{ $tradeRequest->counterAsset->code }})</x-fact>
-                    <x-fact :label="__('Client decision')">{{ ucwords($tradeRequest->client_decision->value) }}</x-fact>
-                    <x-fact :label="__('Decision at')">{{ $tradeRequest->decision_at?->format('Y-m-d H:i') ?? __('Not set') }}</x-fact>
+                    <x-fact :label="__('Counter asset')">{{ __($tradeRequest->counterAsset->name) }} ({{ $tradeRequest->counterAsset->code }})</x-fact>
+                    <x-fact :label="__('Client decision')">{{ __(ucwords($tradeRequest->client_decision->value)) }}</x-fact>
+                    <x-fact :label="__('Decision at')">@if ($tradeRequest->decision_at)<x-date-time :value="$tradeRequest->decision_at" />@else{{ __('Not set') }}@endif</x-fact>
                     <x-fact :label="__('Price entered by')">{{ $tradeRequest->priceEnteredBy?->full_name ?? __('Not set') }}</x-fact>
-                    <x-fact :label="__('Price sent at')">{{ $tradeRequest->price_sent_at?->format('Y-m-d H:i') ?? __('Not set') }}</x-fact>
-                    <x-fact :label="__('Created at')">{{ $tradeRequest->created_at->format('Y-m-d H:i') }}</x-fact>
+                    <x-fact :label="__('Price sent at')">@if ($tradeRequest->price_sent_at)<x-date-time :value="$tradeRequest->price_sent_at" />@else{{ __('Not set') }}@endif</x-fact>
+                    <x-fact :label="__('Created at')"><x-date-time :value="$tradeRequest->created_at" /></x-fact>
                 </dl>
 
                 @if (in_array($tradeRequest->status->value, ['new', 'price_sent', 'accepted'], true))

@@ -12,7 +12,7 @@
     </x-slot>
 
     <x-card :title="__('Open trade requests')" flush>
-        <div class="grid divide-y divide-gray-200 border-t border-gray-200 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        <div class="grid divide-y divide-gray-200 border-t border-gray-200 sm:grid-cols-3 sm:divide-x sm:divide-y-0 rtl:divide-x-reverse">
             @foreach ($steps as $step)
                 @php
                     $count = (int) ($openRequests[$step['status']] ?? 0);

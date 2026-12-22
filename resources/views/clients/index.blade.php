@@ -34,7 +34,7 @@
                             <td data-label="{{ __('Phone') }}" class="tabular-nums">{{ $client->phone }}</td>
                             <td data-label="{{ __('Email') }}" class="break-all">{{ $client->email }}</td>
                             <td data-label="{{ __('Status') }}"><x-account-status :status="$client->status" /></td>
-                            <td class="text-right"><a class="link" href="{{ route('clients.edit', $client) }}">{{ __('Edit') }}</a></td>
+                            <td class="text-end"><a class="link" href="{{ route('clients.edit', $client) }}">{{ __('Edit') }}</a></td>
                         </tr>
                     @empty
                         <tr><td colspan="5" class="is-empty py-10 text-center text-gray-500">{{ __('No clients found.') }}</td></tr>

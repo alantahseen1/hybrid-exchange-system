@@ -3,10 +3,13 @@
 namespace App\Models;
 
 use App\Enums\SenderType;
+use App\Support\AmountFormatter;
+use App\Support\DecimalNumber;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
+use Illuminate\Support\Facades\App;
 use LogicException;
 
 class ChatMessage extends Model
@@ -34,6 +37,38 @@ class ChatMessage extends Model
             'is_price_message' => 'boolean',
             'sent_at' => 'datetime',
         ];
+    }
+
+    /**
+     * People write in their own language. Only the price message of the system is shown in the language of the reader,
+     * from the price and quantity of the request, which can never change after the price is sent.
+     */
+    public function textFor(TradeRequest $tradeRequest): string
+    {
+        if (! $this->is_price_message || App::isLocale('en') || $tradeRequest->bazaar_price === null) {
+            return $this->message_text;
+        }
+
+        $tradeRequest->loadMissing(['asset', 'counterAsset']);
+        $total = DecimalNumber::multiplyAndRound($tradeRequest->quantity, $tradeRequest->bazaar_price);
+
+        return $total === null ? $this->message_text : self::priceText(
+            $tradeRequest->bazaar_price,
+            $total,
+            $tradeRequest->quantity,
+            $tradeRequest->asset,
+            $tradeRequest->counterAsset,
+        );
+    }
+
+    public static function priceText(string $price, string $total, string $quantity, Asset $asset, Asset $counterAsset): string
+    {
+        return __('The bazaar price now is :price per 1 :unit. Total for :quantity: :total.', [
+            'price' => AmountFormatter::amount($price, $counterAsset),
+            'unit' => $asset->unitLabel(),
+            'quantity' => AmountFormatter::amount($quantity, $asset),
+            'total' => AmountFormatter::amount($total, $counterAsset),
+        ]);
     }
 
     protected static function booted(): void

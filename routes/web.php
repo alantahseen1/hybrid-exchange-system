@@ -6,6 +6,8 @@ use App\Http\Controllers\ClientController;
 use App\Http\Controllers\ClientTradeRequestChatController;
 use App\Http\Controllers\ClientTradeRequestController;
 use App\Http\Controllers\ClientTransactionController;
+use App\Http\Controllers\LanguageController;
+use App\Http\Controllers\OfficePriceController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\StaffTradeRequestChatController;
@@ -19,6 +21,8 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return view('welcome');
 });
+
+Route::post('/language/{locale}', [LanguageController::class, 'update'])->name('language.update');
 
 Route::get('/dashboard', function () {
     return view('dashboard', [
@@ -63,6 +67,15 @@ Route::middleware(['auth:web', 'account.active:web'])->group(function () {
         Route::put('/{client}', 'update')->name('update');
         Route::post('/{client}/balances', 'addBalance')->name('balances.store');
     });
+
+    Route::middleware('role:Employee,Office Owner')
+        ->prefix('office-prices')
+        ->name('office-prices.')
+        ->controller(OfficePriceController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')->name('store');
+        });
 
     Route::middleware('role:Employee,Office Owner')
         ->prefix('trade-requests')

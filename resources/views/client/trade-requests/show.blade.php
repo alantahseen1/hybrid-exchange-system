@@ -46,17 +46,17 @@
 
             <x-card :title="__('Request information')">
                 <dl class="grid grid-cols-2 gap-x-4 gap-y-5">
-                    <x-fact :label="__('Trade type')">{{ ucwords($tradeRequest->trade_type->value) }}</x-fact>
-                    <x-fact :label="__('Asset')">{{ $tradeRequest->asset->name }} ({{ $tradeRequest->asset->code }})</x-fact>
+                    <x-fact :label="__('Trade type')">{{ __(ucwords($tradeRequest->trade_type->value)) }}</x-fact>
+                    <x-fact :label="__('Asset')">{{ __($tradeRequest->asset->name) }} ({{ $tradeRequest->asset->code }})</x-fact>
                     <x-fact :label="__('Quantity')">{{ AmountFormatter::amount($tradeRequest->quantity, $tradeRequest->asset) }}</x-fact>
-                    <x-fact :label="__('Counter asset')">{{ $tradeRequest->counterAsset->name }} ({{ $tradeRequest->counterAsset->code }})</x-fact>
+                    <x-fact :label="__('Counter asset')">{{ __($tradeRequest->counterAsset->name) }} ({{ $tradeRequest->counterAsset->code }})</x-fact>
                     <x-fact :label="__('Bazaar price')">{{ $tradeRequest->bazaar_price === null ? __('Not set') : AmountFormatter::price($tradeRequest->bazaar_price, $tradeRequest->asset, $tradeRequest->counterAsset) }}</x-fact>
                     <x-fact :label="__('Exact total')">{{ $priceTotal ?? __('Not set') }}</x-fact>
                     <x-fact :label="__('Reference price')">{{ AmountFormatter::price($tradeRequest->reference_price, $tradeRequest->asset, $tradeRequest->counterAsset) }}</x-fact>
-                    <x-fact :label="__('Client decision')">{{ ucwords($tradeRequest->client_decision->value) }}</x-fact>
-                    <x-fact :label="__('Price sent at')">{{ $tradeRequest->price_sent_at?->format('Y-m-d H:i') ?? __('Not set') }}</x-fact>
-                    <x-fact :label="__('Decision at')">{{ $tradeRequest->decision_at?->format('Y-m-d H:i') ?? __('Not set') }}</x-fact>
-                    <x-fact :label="__('Created at')">{{ $tradeRequest->created_at->format('Y-m-d H:i') }}</x-fact>
+                    <x-fact :label="__('Client decision')">{{ __(ucwords($tradeRequest->client_decision->value)) }}</x-fact>
+                    <x-fact :label="__('Price sent at')">@if ($tradeRequest->price_sent_at)<x-date-time :value="$tradeRequest->price_sent_at" />@else{{ __('Not set') }}@endif</x-fact>
+                    <x-fact :label="__('Decision at')">@if ($tradeRequest->decision_at)<x-date-time :value="$tradeRequest->decision_at" />@else{{ __('Not set') }}@endif</x-fact>
+                    <x-fact :label="__('Created at')"><x-date-time :value="$tradeRequest->created_at" /></x-fact>
                 </dl>
 
                 @if (

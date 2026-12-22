@@ -29,7 +29,7 @@
             <select id="role_id" name="role_id" class="field mt-1.5 block w-full" required>
         @endif
             @foreach ($roles as $role)
-                <option value="{{ $role->id }}" @selected((string) old('role_id', $staff?->role_id) === (string) $role->id)>{{ $role->name }}</option>
+                <option value="{{ $role->id }}" @selected((string) old('role_id', $staff?->role_id) === (string) $role->id)>{{ __($role->name) }}</option>
             @endforeach
         </select>
         <x-input-error :messages="$errors->get('role_id')" class="mt-2" />

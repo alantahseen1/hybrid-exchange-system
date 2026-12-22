@@ -56,7 +56,7 @@
 
     .segment::before {
         content: '';
-        @apply absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-md bg-brand-600 opacity-0 transition duration-200 ease-out;
+        @apply absolute inset-y-1 start-1 w-[calc(50%-0.25rem)] rounded-md bg-brand-600 opacity-0 transition duration-200 ease-out;
     }
 
     .segment:has(:checked)::before {
@@ -64,7 +64,7 @@
     }
 
     .segment:has(label:last-child :checked)::before {
-        @apply translate-x-full;
+        @apply ltr:translate-x-full rtl:-translate-x-full;
     }
 
     .segment > label {
@@ -116,7 +116,7 @@
     }
 
     .data-table th {
-        @apply whitespace-nowrap border-b border-gray-200 px-5 py-3 text-left font-medium text-gray-500;
+        @apply whitespace-nowrap border-b border-gray-200 px-5 py-3 text-start font-medium text-gray-500;
     }
 
     .data-table td {
@@ -147,7 +147,7 @@
     }
 
     .data-table .is-number {
-        @apply whitespace-nowrap text-right tabular-nums;
+        @apply whitespace-nowrap text-end tabular-nums;
     }
 
     /* On phones every row becomes a small list of "label: value" lines. */
@@ -169,12 +169,12 @@
 
         .data-table td,
         .data-table .is-number {
-            @apply flex items-baseline justify-between gap-4 border-0 px-0 py-1 text-right;
+            @apply flex items-baseline justify-between gap-4 border-0 px-0 py-1 text-end;
         }
 
         .data-table td::before {
             content: attr(data-label);
-            @apply shrink-0 text-left text-gray-500;
+            @apply shrink-0 text-start text-gray-500;
         }
 
         .data-table td.is-empty {
@@ -187,11 +187,11 @@
     }
 
     .chat-bubble.is-own {
-        @apply ml-auto rounded-br-md bg-brand-600 text-white;
+        @apply ms-auto rounded-ee-md bg-brand-600 text-white;
     }
 
     .chat-bubble.is-other {
-        @apply rounded-bl-md bg-gray-100 text-gray-900;
+        @apply rounded-es-md bg-gray-100 text-gray-900;
     }
 
     .chat-bubble.is-price {
@@ -209,6 +209,22 @@
     .confirm-dialog::backdrop {
         background: rgb(8 32 26 / 0.6);
     }
+}
+
+/* Kurdish letters are joined and have marks above and below, so they need no letter spacing and taller lines. */
+[lang='ckb'] * {
+    letter-spacing: 0 !important;
+}
+
+[lang='ckb'] :is(h1, .leading-tight) {
+    line-height: 1.45 !important;
+}
+
+/* The arrow of a list is a background picture, which does not move by itself in right-to-left pages. */
+[dir='rtl'] select {
+    background-position: left 0.5rem center;
+    padding-left: 2.5rem;
+    padding-right: 0.75rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

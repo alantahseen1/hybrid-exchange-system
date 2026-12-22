@@ -3,11 +3,11 @@
 namespace App\Services;
 
 use App\Enums\AssetType;
+use App\Enums\PriceType;
 use App\Models\Asset;
 use App\Models\ExchangeRate;
 use App\View\Components\ReferencePrices;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 
@@ -58,6 +58,7 @@ class ReferencePriceUpdater
 
         // The dollar rate changes only once a day, so a recent saved rate is used again and keeps its own time.
         $savedUsdToIqd = ExchangeRate::query()
+            ->reference()
             ->where('asset_id', $usd->id)
             ->where('fetched_at', '>', now()->subHours(self::USD_RATE_HOURS))
             ->latest('fetched_at')
@@ -103,12 +104,13 @@ class ReferencePriceUpdater
             foreach ($rows as $row) {
                 ExchangeRate::query()->create([
                     ...$row,
+                    'price_type' => PriceType::Reference,
                     'fetched_at' => $fetchedAt,
                 ]);
             }
         });
 
-        Cache::forget(ReferencePrices::CACHE_KEY);
+        ReferencePrices::clearCache();
 
         return count($rows);
     }

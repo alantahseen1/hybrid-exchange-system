@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ app()->getLocale() }}" dir="{{ config('app.locales.'.app()->getLocale().'.dir', 'ltr') }}">
     <head>
         @include('layouts._head')
     </head>
@@ -9,7 +9,10 @@
                 <span class="flex items-center gap-3 text-lg font-semibold">
                     <x-application-logo class="h-10 w-10" />{{ __('Hybrid Exchange') }}
                 </span>
-                <a href="{{ route('login') }}" class="flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-brand-100 hover:bg-brand-800 hover:text-white">{{ __('Staff login') }}</a>
+                <div class="flex items-center gap-1">
+                    <x-language-switch class="text-brand-100 hover:bg-brand-800 hover:text-white" />
+                    <a href="{{ route('login') }}" class="flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-brand-100 hover:bg-brand-800 hover:text-white">{{ __('Staff login') }}</a>
+                </div>
             </header>
 
             <main class="grid flex-1 items-center gap-10 py-8 lg:grid-cols-[1.1fr_1fr] lg:gap-16 lg:py-12">

@@ -58,13 +58,13 @@ class TradeRequestChatService
     /**
      * @return array{id: int, sender_name: string, sender_type: string, message_text: string, is_price_message: bool, sent_at: string}
      */
-    public function serialize(ChatMessage $message): array
+    public function serialize(ChatMessage $message, TradeRequest $tradeRequest): array
     {
         return [
             'id' => $message->id,
             'sender_name' => $message->sender->full_name,
             'sender_type' => $message->sender_type->value,
-            'message_text' => $message->message_text,
+            'message_text' => $message->textFor($tradeRequest),
             'is_price_message' => $message->is_price_message,
             'sent_at' => $message->sent_at->toISOString(),
         ];

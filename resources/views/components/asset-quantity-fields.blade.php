@@ -19,7 +19,7 @@
     >
         <option value="">{{ __('Choose an asset') }}</option>
         @foreach ($tradedAssets as $asset)
-            <option value="{{ $asset->id }}" @selected($selectedId === (string) $asset->id)>{{ $asset->name }} ({{ $asset->code }})</option>
+            <option value="{{ $asset->id }}" @selected($selectedId === (string) $asset->id)>{{ __($asset->name) }} ({{ $asset->code }})</option>
         @endforeach
     </select>
     <x-input-error :messages="$errors->get('asset_id')" class="mt-2" />

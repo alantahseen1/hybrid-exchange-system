@@ -44,9 +44,12 @@ const SLOWEST = 30000;
         sender.textContent = message.sender_name;
 
         const time = document.createElement('time');
+        time.dir = 'ltr';
+        time.className = 'whitespace-nowrap';
         time.textContent = message.sent_at.slice(0, 16).replace('T', ' ');
 
         const text = document.createElement('p');
+        text.dir = 'auto';
         text.className = 'whitespace-pre-wrap break-words text-sm';
         text.textContent = message.message_text;
 
@@ -121,7 +124,7 @@ const SLOWEST = 30000;
 
         const messageText = form.elements.message_text.value.trim();
         if (!messageText) {
-            errorElement.textContent = 'Message text is required.';
+            errorElement.textContent = root.dataset.emptyText;
             errorElement.classList.remove('hidden');
             return;
         }
@@ -135,7 +138,7 @@ const SLOWEST = 30000;
         try {
             await send(messageText);
         } catch {
-            errorElement.textContent = 'The message could not be sent.';
+            errorElement.textContent = root.dataset.failedText;
             errorElement.classList.remove('hidden');
         } finally {
             isSending = false;
@@ -158,7 +161,7 @@ const SLOWEST = 30000;
             const data = await response.json();
             errorElement.textContent = data.errors?.message_text?.[0]
                 ?? data.message
-                ?? 'The message could not be sent.';
+                ?? root.dataset.failedText;
             errorElement.classList.remove('hidden');
             return;
         }

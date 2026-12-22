@@ -93,6 +93,39 @@ export const setUpForms = () => {
         update();
     });
 
+    // Fill in the office price when a walk-in trade is dollars paid in dinars. A price typed by staff is never replaced.
+    document.querySelectorAll('[data-office-price]').forEach((hint) => {
+        const { elements } = hint.closest('form');
+        const price = elements[hint.dataset.officePrice];
+
+        const suggest = () => {
+            const matches = elements.asset_id.value === hint.dataset.asset
+                && elements.counter_asset_id.value === hint.dataset.counterAsset;
+
+            return (matches && hint.dataset[elements.trade_type.value]) || '';
+        };
+
+        // When staff come back to change a trade, the price can already be the office price.
+        let filled = price.value === suggest() ? price.value : '';
+
+        const update = () => {
+            const suggestion = suggest();
+
+            if ((price.value === '' || price.value === filled) && suggestion !== price.value) {
+                price.value = filled = suggestion;
+                price.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+
+            hint.hidden = suggestion === '' || price.value !== suggestion;
+        };
+
+        price.form.addEventListener('change', update);
+        price.addEventListener('input', () => {
+            hint.hidden = price.value === '' || price.value !== filled;
+        });
+        update();
+    });
+
     // "Dollar to dinar" and "dinar to dollar" fill in the first three choices of a trade.
     document.querySelectorAll('[data-exchange]').forEach((button) => {
         button.addEventListener('click', () => {

@@ -6,7 +6,7 @@ use App\Enums\AssetUnit;
 use App\Models\Asset;
 use App\Support\AmountFormatter;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\TestCase;
+use Tests\TestCase;
 
 class AmountFormatterTest extends TestCase
 {

@@ -7,7 +7,7 @@
             <select name="status" class="field" aria-label="{{ __('Status') }}">
                 <option value="">{{ __('All statuses') }}</option>
                 @foreach (\App\Enums\TradeRequestStatus::cases() as $status)
-                    <option value="{{ $status->value }}" @selected(request('status') === $status->value)>{{ ucwords(str_replace('_', ' ', $status->value)) }}</option>
+                    <option value="{{ $status->value }}" @selected(request('status') === $status->value)>{{ __(ucwords(str_replace('_', ' ', $status->value))) }}</option>
                 @endforeach
             </select>
             <x-secondary-button type="submit">{{ __('Search') }}</x-secondary-button>

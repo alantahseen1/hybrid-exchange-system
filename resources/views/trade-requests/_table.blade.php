@@ -17,13 +17,13 @@
             @forelse ($tradeRequests as $tradeRequest)
                 <tr>
                     <td data-label="{{ __('Number') }}"><a href="{{ route($showRoute, $tradeRequest) }}" class="link row-link">#{{ $tradeRequest->id }}</a></td>
-                    <td data-label="{{ __('Date') }}" class="num">{{ $tradeRequest->created_at->format('Y-m-d H:i') }}</td>
+                    <td data-label="{{ __('Date') }}" class="num"><x-date-time :value="$tradeRequest->created_at" /></td>
                     @if ($showClient)
                         <td data-label="{{ __('Client') }}">{{ $tradeRequest->client->full_name }}</td>
                     @endif
-                    <td data-label="{{ __('Trade') }}"><span><span class="font-medium">{{ ucwords($tradeRequest->trade_type->value) }}</span> {{ $tradeRequest->asset->name }}</span></td>
+                    <td data-label="{{ __('Trade') }}">{{ __(ucwords($tradeRequest->trade_type->value).' :asset', ['asset' => __($tradeRequest->asset->name)]) }}</td>
                     <td data-label="{{ __('Quantity') }}" class="is-number">{{ \App\Support\AmountFormatter::amount($tradeRequest->quantity, $tradeRequest->asset) }}</td>
-                    <td data-label="{{ __('Counter asset') }}">{{ $tradeRequest->counterAsset->name }}</td>
+                    <td data-label="{{ __('Counter asset') }}">{{ __($tradeRequest->counterAsset->name) }}</td>
                     <td data-label="{{ __('Status') }}">@include('trade-requests._status', ['status' => $tradeRequest->status])</td>
                 </tr>
             @empty

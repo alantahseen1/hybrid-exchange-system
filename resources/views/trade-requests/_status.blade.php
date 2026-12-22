@@ -9,4 +9,4 @@
     };
 @endphp
 
-<span class="inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold {{ $statusClasses }}">{{ ucwords(str_replace('_', ' ', $status->value)) }}</span>
+<span class="inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold {{ $statusClasses }}">{{ __(ucwords(str_replace('_', ' ', $status->value))) }}</span>

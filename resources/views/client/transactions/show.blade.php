@@ -17,7 +17,7 @@
             @if ($transaction->trade_request_id)
                 <x-fact :label="__('Trade request')"><a href="{{ route('client.trade-requests.show', $transaction->trade_request_id) }}" class="link">#{{ $transaction->trade_request_id }}</a></x-fact>
             @endif
-            <x-fact :label="__('Date')">{{ $transaction->created_at->format('Y-m-d H:i') }}</x-fact>
+            <x-fact :label="__('Date')"><x-date-time :value="$transaction->created_at" /></x-fact>
         </dl>
     </x-card>
 @endsection

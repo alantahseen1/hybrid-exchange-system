@@ -13,6 +13,7 @@ use App\Models\Transaction;
 use App\Models\User;
 use App\Support\AmountFormatter;
 use App\Support\DecimalNumber;
+use App\Support\StoredText;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -148,7 +149,7 @@ class TransactionRecorder
         if ($outgoingBalance === null || bccomp($available, $outgoingAmount, 4) < 0) {
             throw ValidationException::withMessages([
                 'balance' => __('The client does not have enough :asset. Required: :required. Available: :available.', [
-                    'asset' => $outgoingAsset->name,
+                    'asset' => __($outgoingAsset->name),
                     'required' => AmountFormatter::amount($outgoingAmount, $outgoingAsset),
                     'available' => AmountFormatter::amount($available, $outgoingAsset),
                 ]),
@@ -164,7 +165,7 @@ class TransactionRecorder
 
         if (bccomp($newIncomingAmount, self::MAX_AMOUNT, 4) > 0) {
             throw ValidationException::withMessages([
-                'balance' => __('The new :asset balance is too large to be saved.', ['asset' => $incomingAsset->name]),
+                'balance' => __('The new :asset balance is too large to be saved.', ['asset' => __($incomingAsset->name)]),
             ]);
         }
 
@@ -180,9 +181,9 @@ class TransactionRecorder
         $asset = $transaction->asset;
         $counterAsset = $transaction->counterAsset;
 
-        return $transaction->trade_type->value
+        return StoredText::make(fn (): string => $transaction->trade_type->value
             .' '.AmountFormatter::amount($transaction->quantity, $asset).' ('.$asset->name.')'
             .' at '.AmountFormatter::price($transaction->agreed_price, $asset, $counterAsset)
-            .'; total '.AmountFormatter::amount($transaction->total_amount, $counterAsset).'.';
+            .'; total '.AmountFormatter::amount($transaction->total_amount, $counterAsset).'.');
     }
 }

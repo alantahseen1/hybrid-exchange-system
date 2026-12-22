@@ -29,7 +29,7 @@
                         <select id="asset_id" name="asset_id" class="field mt-1.5 block w-full" required>
                             <option value="">{{ __('Choose an asset') }}</option>
                             @foreach ($assets as $asset)
-                                <option value="{{ $asset->id }}" @selected(old('asset_id') == $asset->id)>{{ $asset->name }} ({{ $asset->code }})</option>
+                                <option value="{{ $asset->id }}" @selected(old('asset_id') == $asset->id)>{{ __($asset->name) }} ({{ $asset->code }})</option>
                             @endforeach
                         </select>
                         <x-input-error :messages="$errors->get('asset_id')" class="mt-2" />
