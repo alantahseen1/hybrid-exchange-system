@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\TradeRequestStatus;
+use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\ClientTradeRequestChatController;
 use App\Http\Controllers\ClientTradeRequestController;
@@ -40,6 +41,10 @@ Route::get('/client/dashboard', function (Request $request) {
 Route::middleware(['auth:web', 'account.active:web'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+
+    Route::get('/audit-logs', [AuditLogController::class, 'index'])
+        ->middleware('role:Office Owner')
+        ->name('audit-logs.index');
 
     Route::middleware('role:Office Owner')->prefix('staff')->name('staff.')->controller(StaffController::class)->group(function () {
         Route::get('/', 'index')->name('index');

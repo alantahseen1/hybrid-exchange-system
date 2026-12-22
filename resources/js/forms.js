@@ -1,5 +1,16 @@
 import { total } from './decimal';
 
+const sendingButton = (event) => event.submitter
+    ?? event.target.querySelector('[type="submit"], button:not([type])');
+
+const stopSending = (form) => {
+    delete form.dataset.sending;
+    form.querySelectorAll('.is-sending').forEach((button) => {
+        button.classList.remove('is-sending');
+        button.removeAttribute('aria-busy');
+    });
+};
+
 export const setUpForms = () => {
     // Stop a second submit of the same form while the first one is being sent.
     document.addEventListener('submit', (event) => {
@@ -15,12 +26,20 @@ export const setUpForms = () => {
         }
 
         form.dataset.sending = '1';
+        const button = sendingButton(event);
+        // A fast answer needs no spinner.
+        window.setTimeout(() => {
+            if (form.dataset.sending && button?.classList.contains('btn')) {
+                button.classList.add('is-sending');
+                button.setAttribute('aria-busy', 'true');
+            }
+        }, 150);
         // Allow another try if the page did not change, for example when the connection failed.
-        window.setTimeout(() => delete form.dataset.sending, 10000);
+        window.setTimeout(() => stopSending(form), 10000);
     });
 
     window.addEventListener('pageshow', () => {
-        document.querySelectorAll('[data-sending]').forEach((form) => delete form.dataset.sending);
+        document.querySelectorAll('[data-sending]').forEach(stopSending);
     });
 
     // Arrow keys and the mouse wheel must never change an amount of money by accident.

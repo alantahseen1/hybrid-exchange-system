@@ -16,7 +16,7 @@
         <tbody>
             @forelse ($tradeRequests as $tradeRequest)
                 <tr>
-                    <td data-label="{{ __('Number') }}"><a href="{{ route($showRoute, $tradeRequest) }}" class="link">#{{ $tradeRequest->id }}</a></td>
+                    <td data-label="{{ __('Number') }}"><a href="{{ route($showRoute, $tradeRequest) }}" class="link row-link">#{{ $tradeRequest->id }}</a></td>
                     <td data-label="{{ __('Date') }}" class="num">{{ $tradeRequest->created_at->format('Y-m-d H:i') }}</td>
                     @if ($showClient)
                         <td data-label="{{ __('Client') }}">{{ $tradeRequest->client->full_name }}</td>

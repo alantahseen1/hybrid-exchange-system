@@ -34,7 +34,7 @@
                             <td data-label="{{ __('Email') }}" class="break-all">{{ $member->email }}</td>
                             <td data-label="{{ __('Role') }}">{{ $member->role->name }}</td>
                             <td data-label="{{ __('Status') }}"><x-account-status :status="$member->status" /></td>
-                            <td class="text-right"><a class="link" href="{{ route('staff.edit', $member) }}">{{ __('Edit') }}</a></td>
+                            <td class="text-right"><a class="link row-link" href="{{ route('staff.edit', $member) }}">{{ __('Edit') }}</a></td>
                         </tr>
                     @empty
                         <tr><td colspan="5" class="is-empty py-10 text-center text-gray-500">{{ __('No staff found.') }}</td></tr>

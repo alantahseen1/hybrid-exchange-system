@@ -17,7 +17,7 @@
         <tbody>
             @forelse ($transactions as $transaction)
                 <tr>
-                    <td data-label="{{ __('Number') }}"><a href="{{ route($showRoute, $transaction) }}" class="link">#{{ $transaction->id }}</a></td>
+                    <td data-label="{{ __('Number') }}"><a href="{{ route($showRoute, $transaction) }}" class="link row-link">#{{ $transaction->id }}</a></td>
                     <td data-label="{{ __('Date') }}" class="num">{{ $transaction->created_at->format('Y-m-d H:i') }}</td>
                     @if ($showCustomer)
                         <td data-label="{{ __('Client') }}">{{ $transaction->client?->full_name ?? __('Walk-in') }}</td>

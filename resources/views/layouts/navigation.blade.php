@@ -35,6 +35,7 @@
             <x-nav-link icon="users" :href="route('clients.index')" :active="request()->routeIs('clients.*')">{{ __('Clients') }}</x-nav-link>
             @if ($user->role->name === 'Office Owner')
                 <x-nav-link icon="shield" :href="route('staff.index')" :active="request()->routeIs('staff.*')">{{ __('Staff') }}</x-nav-link>
+                <x-nav-link icon="list" :href="route('audit-logs.index')" :active="request()->routeIs('audit-logs.*')">{{ __('Audit log') }}</x-nav-link>
             @endif
         </nav>
 

@@ -30,7 +30,7 @@
                 <tbody>
                     @forelse ($clients as $client)
                         <tr>
-                            <td data-label="{{ __('Name') }}"><a class="link" href="{{ route('clients.show', $client) }}">{{ $client->full_name }}</a></td>
+                            <td data-label="{{ __('Name') }}"><a class="link row-link" href="{{ route('clients.show', $client) }}">{{ $client->full_name }}</a></td>
                             <td data-label="{{ __('Phone') }}" class="tabular-nums">{{ $client->phone }}</td>
                             <td data-label="{{ __('Email') }}" class="break-all">{{ $client->email }}</td>
                             <td data-label="{{ __('Status') }}"><x-account-status :status="$client->status" /></td>
