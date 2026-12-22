@@ -16,6 +16,13 @@ const format = (scaled) => {
     return fraction ? integer + '.' + fraction : integer;
 };
 
+/** "500000" becomes "500,000", or null when the number is missing or not complete. */
+export const readable = (value) => {
+    const scaled = parse(value);
+
+    return scaled === null ? null : format(scaled);
+};
+
 /** Returns { text, valid }, or null when a number is missing or not complete. */
 export const total = (quantity, price) => {
     const left = parse(quantity);

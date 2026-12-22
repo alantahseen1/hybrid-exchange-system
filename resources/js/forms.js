@@ -1,4 +1,4 @@
-import { total } from './decimal';
+import { readable, total } from './decimal';
 
 const sendingButton = (event) => event.submitter
     ?? event.target.querySelector('[type="submit"], button:not([type])');
@@ -67,6 +67,24 @@ export const setUpForms = () => {
 
             output.textContent = result ? (result.text + ' ' + unit).trim() : '-';
             price.setCustomValidity(result && !result.valid ? output.dataset.invalid : '');
+        };
+
+        form.addEventListener('input', update);
+        form.addEventListener('change', update);
+        update();
+    });
+
+    // Show a typed amount with commas and its unit, also in the confirm question, so an extra zero is easy to see.
+    document.querySelectorAll('[data-readable-amount]').forEach((output) => {
+        const form = output.closest('form');
+        const { amount, asset_id: asset } = form.elements;
+
+        const update = () => {
+            const number = readable(amount.value);
+            const unit = asset.selectedOptions[0]?.dataset.unit ?? '';
+
+            output.textContent = number ? (number + ' ' + unit).trim() : '';
+            form.dataset.confirm = form.dataset.confirmTemplate.replace(':amount', () => output.textContent);
         };
 
         form.addEventListener('input', update);

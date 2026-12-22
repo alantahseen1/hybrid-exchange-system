@@ -22,14 +22,21 @@
 
         <x-card :title="__('Add balance')">
             @if ($client->status->value === 'active')
-                <form method="POST" action="{{ route('clients.balances.store', $client) }}" class="grid gap-4 sm:grid-cols-2">
+                <form
+                    method="POST"
+                    action="{{ route('clients.balances.store', $client) }}"
+                    class="grid gap-4 sm:grid-cols-2"
+                    data-confirm-template="{{ __('Add :amount?') }}"
+                    data-confirm-text="{{ __('It will be added to the balance of :client. A balance cannot be reduced later.', ['client' => $client->full_name]) }}"
+                    data-confirm-button="{{ __('Yes, add it') }}"
+                >
                     @csrf
                     <div>
                         <x-input-label for="asset_id" :value="__('Asset')" />
                         <select id="asset_id" name="asset_id" class="field mt-1.5 block w-full" required>
                             <option value="">{{ __('Choose an asset') }}</option>
                             @foreach ($assets as $asset)
-                                <option value="{{ $asset->id }}" @selected(old('asset_id') == $asset->id)>{{ __($asset->name) }} ({{ $asset->code }})</option>
+                                <option value="{{ $asset->id }}" data-unit="{{ $asset->unitLabel() }}" @selected(old('asset_id') == $asset->id)>{{ __($asset->name) }} ({{ $asset->code }})</option>
                             @endforeach
                         </select>
                         <x-input-error :messages="$errors->get('asset_id')" class="mt-2" />
@@ -39,6 +46,7 @@
                         <x-text-input id="amount" name="amount" type="number" inputmode="decimal" min="0.0001" step="0.0001" class="mt-1.5 block w-full" :value="old('amount')" required />
                         <x-input-error :messages="$errors->get('amount')" class="mt-2" />
                     </div>
+                    <output for="amount asset_id" data-readable-amount class="num block !whitespace-normal text-2xl font-semibold text-brand-700 empty:hidden sm:col-span-2"></output>
                     <div class="sm:col-span-2">
                         <x-input-label for="note" :value="__('Note (optional)')" />
                         <textarea id="note" name="note" rows="2" maxlength="500" class="field mt-1.5 block w-full">{{ old('note') }}</textarea>

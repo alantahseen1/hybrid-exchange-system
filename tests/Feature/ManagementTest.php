@@ -207,6 +207,18 @@ class ManagementTest extends TestCase
         $this->assertStringContainsString('Cash deposit', $auditLog->details);
     }
 
+    public function test_the_add_balance_form_asks_for_confirmation_with_the_amount_and_the_client(): void
+    {
+        $client = Client::factory()->create(['full_name' => 'Aram <b>Ali</b>']);
+
+        $this->actingAs($this->createStaff('Employee'), 'web')->get(route('clients.show', $client))->assertOk()
+            ->assertSee('data-confirm-template="Add :amount?"', false)
+            ->assertSee('It will be added to the balance of Aram <b>Ali</b>. A balance cannot be reduced later.')
+            ->assertDontSee('Aram <b>Ali</b>', false)
+            ->assertSee('data-unit="IQD"', false)
+            ->assertSee('data-readable-amount', false);
+    }
+
     public function test_manual_balance_entry_creates_a_balance_row_when_missing(): void
     {
         $owner = $this->createStaff('Office Owner');
