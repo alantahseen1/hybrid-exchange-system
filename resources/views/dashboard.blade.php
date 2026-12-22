@@ -19,7 +19,7 @@
                 @endphp
                 <a href="{{ route('trade-requests.index', ['status' => $step['status']]) }}" class="flex items-center justify-between gap-4 p-5 transition-colors hover:bg-gray-50 sm:block">
                     <span class="text-sm text-gray-600">{{ $step['label'] }}</span>
-                    <span @class(['block text-3xl font-semibold tabular-nums sm:mt-1', 'text-brand-700' => $count > 0, 'text-gray-400' => $count === 0])>{{ $count }}</span>
+                    <span @if ($step['status'] === 'new') data-new-requests-total @endif @class(['block text-3xl font-semibold tabular-nums sm:mt-1', 'text-brand-700' => $count > 0, 'text-gray-400' => $count === 0])>{{ $count }}</span>
                 </a>
             @endforeach
         </div>

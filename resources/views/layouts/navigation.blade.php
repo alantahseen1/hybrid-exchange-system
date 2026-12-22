@@ -8,7 +8,7 @@
             <x-application-logo class="h-8 w-8" />{{ __('Hybrid Exchange') }}
         </a>
         <button type="button" class="-me-2 flex h-11 w-11 items-center justify-center rounded-lg hover:bg-brand-800" x-on:click="open = true" x-bind:aria-expanded="open" aria-controls="staff-menu" aria-label="{{ __('Open menu') }}">
-            <x-icon name="menu" />
+            <span class="relative"><x-icon name="menu" /><span data-notifications-badge class="num absolute -end-3 -top-3 min-w-5 rounded-full bg-gold-300 px-1 text-center text-xs font-semibold leading-5 text-brand-950 empty:hidden"></span></span>
         </button>
     </div>
 
@@ -30,7 +30,7 @@
 
         <nav class="space-y-1" aria-label="{{ __('Main') }}">
             <x-nav-link icon="home" :href="route('dashboard')" :active="request()->routeIs('dashboard')">{{ __('Dashboard') }}</x-nav-link>
-            <x-nav-link icon="inbox" :href="route('trade-requests.index')" :active="request()->routeIs('trade-requests.*')">{{ __('Trade requests') }}</x-nav-link>
+            <x-nav-link icon="inbox" :href="route('trade-requests.index')" :active="request()->routeIs('trade-requests.*')">{{ __('Trade requests') }}<span data-notifications-badge class="num ms-auto min-w-6 rounded-full bg-gold-300 px-2 text-center text-xs font-semibold leading-6 text-brand-950 empty:hidden"></span></x-nav-link>
             <x-nav-link icon="exchange" :href="route('transactions.index')" :active="request()->routeIs('transactions.*')">{{ __('Transactions') }}</x-nav-link>
             <x-nav-link icon="tag" :href="route('office-prices.index')" :active="request()->routeIs('office-prices.*')">{{ __('Office prices') }}</x-nav-link>
             <x-nav-link icon="users" :href="route('clients.index')" :active="request()->routeIs('clients.*')">{{ __('Clients') }}</x-nav-link>

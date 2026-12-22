@@ -23,7 +23,7 @@
                         'bg-brand-800 text-white' => request()->routeIs($link['active']),
                         'text-brand-100 hover:bg-brand-800/60 hover:text-white' => ! request()->routeIs($link['active']),
                     ])
-                >{{ $link['label'] }}</a>
+                >{{ $link['label'] }}@if ($link['icon'] === 'inbox')<span data-notifications-badge class="num rounded-full bg-gold-300 px-1 text-center text-xs font-semibold leading-5 text-brand-950 empty:hidden ms-2 min-w-5"></span>@endif</a>
             @endforeach
         </nav>
 
@@ -52,7 +52,7 @@
                     'text-gray-500' => ! request()->routeIs($link['active']),
                 ])
             >
-                <x-icon :name="$link['icon']" />{{ $link['label'] }}
+                <span class="relative"><x-icon :name="$link['icon']" />@if ($link['icon'] === 'inbox')<span data-notifications-badge class="num rounded-full bg-gold-300 px-1 text-center text-xs font-semibold leading-5 text-brand-950 empty:hidden absolute -end-3 -top-2 min-w-5"></span>@endif</span>{{ $link['label'] }}
             </a>
         @endforeach
     </div>

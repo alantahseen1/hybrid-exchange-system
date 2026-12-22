@@ -1,5 +1,6 @@
 import Alpine from 'alpinejs';
 import './chat';
+import './notifications';
 import { setUpForms } from './forms';
 
 window.Alpine = Alpine;

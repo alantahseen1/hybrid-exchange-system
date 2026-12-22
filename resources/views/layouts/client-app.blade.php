@@ -7,6 +7,7 @@
         @include('layouts.client-navigation')
 
         <main class="mx-auto max-w-5xl px-4 pb-28 pt-6 sm:px-6 md:pb-12 md:pt-10">
+            <x-notifications for-client />
             <header class="mb-6 flex flex-wrap items-end justify-between gap-4">
                 <div class="min-w-0">
                     @hasSection('back')

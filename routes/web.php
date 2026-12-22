@@ -7,6 +7,7 @@ use App\Http\Controllers\ClientTradeRequestChatController;
 use App\Http\Controllers\ClientTradeRequestController;
 use App\Http\Controllers\ClientTransactionController;
 use App\Http\Controllers\LanguageController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OfficePriceController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StaffController;
@@ -42,9 +43,15 @@ Route::get('/client/dashboard', function (Request $request) {
     ]);
 })->middleware(['auth:client', 'account.active:client'])->name('client.dashboard');
 
+Route::get('/client/notifications', [NotificationController::class, 'client'])
+    ->middleware(['auth:client', 'account.active:client'])
+    ->name('client.notifications');
+
 Route::middleware(['auth:web', 'account.active:web'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+
+    Route::get('/notifications', [NotificationController::class, 'staff'])->name('notifications');
 
     Route::get('/audit-logs', [AuditLogController::class, 'index'])
         ->middleware('role:Office Owner')
