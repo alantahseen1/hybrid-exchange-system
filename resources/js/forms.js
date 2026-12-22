@@ -92,4 +92,18 @@ export const setUpForms = () => {
         asset.addEventListener('change', update);
         update();
     });
+
+    // "Dollar to dinar" and "dinar to dollar" fill in the first three choices of a trade.
+    document.querySelectorAll('[data-exchange]').forEach((button) => {
+        button.addEventListener('click', () => {
+            const { trade_type: tradeType, asset_id: asset, counter_asset_id: counter, quantity } = button.form.elements;
+
+            tradeType.value = button.dataset.exchange;
+            asset.value = button.dataset.asset;
+            asset.dispatchEvent(new Event('change', { bubbles: true }));
+            counter.value = button.dataset.counterAsset;
+            counter.dispatchEvent(new Event('change', { bubbles: true }));
+            quantity.focus();
+        });
+    });
 };

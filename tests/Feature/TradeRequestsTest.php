@@ -136,7 +136,7 @@ class TradeRequestsTest extends TestCase
         $this->assertDatabaseCount('audit_logs', 0);
     }
 
-    public function test_quantity_limit_depends_on_the_selected_asset(): void
+    public function test_quantity_limit_and_the_dinar_is_never_the_traded_asset(): void
     {
         $client = Client::factory()->create();
         $gold = Asset::query()->where('code', 'GOLD21K')->firstOrFail();
@@ -167,19 +167,10 @@ class TradeRequestsTest extends TestCase
             'trade_type' => 'buy',
             'asset_id' => $iqd->id,
             'counter_asset_id' => $usd->id,
-            'quantity' => '1000000000',
-        ])->assertRedirect();
+            'quantity' => '100',
+        ])->assertSessionHasErrors(['asset_id' => 'The dinar is always the payment. Choose US Dollar as the asset: Buy to get dollars, Sell to get dinars.']);
 
-        $this->from(route('client.trade-requests.create'))
-            ->post(route('client.trade-requests.store'), [
-                'trade_type' => 'buy',
-                'asset_id' => $iqd->id,
-                'counter_asset_id' => $usd->id,
-                'quantity' => '1000000000.0001',
-            ])
-            ->assertSessionHasErrors('quantity');
-
-        $this->assertDatabaseCount('trade_requests', 2);
+        $this->assertDatabaseCount('trade_requests', 1);
     }
 
     public function test_inactive_client_cannot_create_a_request(): void

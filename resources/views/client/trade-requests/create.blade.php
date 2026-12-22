@@ -10,6 +10,7 @@
         <x-card>
             <form method="POST" action="{{ route('client.trade-requests.store') }}" class="form-stack">
                 @csrf
+                <x-exchange-buttons :assets="$assets" />
                 <x-trade-type-field :label="__('What do you want to do?')" :selected="old('trade_type', '')" />
                 <x-asset-quantity-fields :assets="$assets" />
                 <div>

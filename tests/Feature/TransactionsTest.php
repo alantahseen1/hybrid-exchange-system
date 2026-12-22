@@ -324,7 +324,7 @@ class TransactionsTest extends TestCase
 
         $invalid = [
             'trade_type' => ['trade_type' => 'gift'],
-            'asset_id' => ['asset_id' => $this->asset('IQD')->id],
+            'asset_id' => ['asset_id' => $this->asset('IQD')->id, 'counter_asset_id' => $this->asset('USD')->id],
             'counter_asset_id' => ['counter_asset_id' => $this->asset('GOLD21K')->id],
             'quantity' => ['quantity' => '1000000.0001'],
             'agreed_price' => ['agreed_price' => '1.00001'],
@@ -334,14 +334,7 @@ class TransactionsTest extends TestCase
         foreach ($invalid as $field => $data) {
             $this->previewWalkIn($data)->assertSessionHasErrors($field);
         }
-
-        // One billion IQD x one billion does not fit in decimal(20,4).
-        $this->previewWalkIn([
-            'asset_id' => $this->asset('IQD')->id,
-            'counter_asset_id' => $this->asset('USD')->id,
-            'quantity' => '1000000000',
-            'agreed_price' => '1000000000',
-        ])->assertSessionHasErrors('total');
+        $this->previewWalkIn(['counter_asset_id' => $this->asset('USD')->id])->assertSessionHasErrors('asset_id');
 
         $this->post(route('transactions.walk-in.store', '7b0f4f8e-52a4-4a55-9d0c-0a4b2f1f6a11'))
             ->assertRedirect(route('transactions.walk-in.create'))
@@ -437,16 +430,30 @@ class TransactionsTest extends TestCase
         $staffPage->assertDontSeeText('.0000');
     }
 
-    public function test_browser_quantity_limit_follows_the_selected_asset(): void
+    public function test_a_total_that_does_not_fit_in_the_database_is_refused(): void
     {
-        $client = Client::factory()->create();
-        $this->actingAs($client, 'client');
+        $this->expectException(ValidationException::class);
 
-        foreach (['IQD' => '1000000000', 'USD' => '1000000', 'GOLD21K' => '1000000'] as $code => $max) {
-            $this->withSession(['_old_input' => ['asset_id' => (string) $this->asset($code)->id]])
-                ->get(route('client.trade-requests.create'))
-                ->assertOk()
-                ->assertSee('max="'.$max.'"', false);
+        app(TransactionRecorder::class)->total('1000000000', '1000000000');
+    }
+
+    public function test_trade_forms_offer_the_dinar_only_as_payment_and_have_the_exchange_buttons(): void
+    {
+        $usd = $this->asset('USD')->id;
+        $iqd = $this->asset('IQD')->id;
+        $this->actingAs(Client::factory()->create(), 'client');
+        $clientForm = $this->get(route('client.trade-requests.create'));
+        Auth::guard('client')->logout();
+        $staffForm = $this->actingAs($this->createStaff(), 'web')->get(route('transactions.walk-in.create'));
+
+        foreach ([$clientForm, $staffForm] as $form) {
+            $form->assertOk()->assertSee('max="1000000"', false);
+            foreach (['sell', 'buy'] as $tradeType) {
+                $form->assertSee('data-exchange="'.$tradeType.'" data-asset="'.$usd.'" data-counter-asset="'.$iqd.'"', false);
+            }
+            // Only the counter asset list has the dinar.
+            $this->assertSame(1, substr_count($form->getContent(), 'Iraqi Dinar (IQD)'));
+            $this->assertSame(2, substr_count($form->getContent(), 'US Dollar (USD)'));
         }
     }
 

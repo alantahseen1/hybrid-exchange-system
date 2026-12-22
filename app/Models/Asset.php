@@ -12,10 +12,8 @@ class Asset extends Model
 {
     use HasFactory;
 
-    /** The largest quantity of one trade, for every asset except IQD. */
+    /** The largest quantity of one trade. */
     public const string MAX_TRADE_QUANTITY = '1000000';
-
-    public const string MAX_IQD_TRADE_QUANTITY = '1000000000';
 
     public $timestamps = false;
 
@@ -39,9 +37,10 @@ class Asset extends Model
         ];
     }
 
-    public function maxTradeQuantity(): string
+    /** Prices are dinars for one dollar or one gram, so the dinar is always the payment and never the traded asset. */
+    public function canBeTraded(): bool
     {
-        return $this->code === 'IQD' ? self::MAX_IQD_TRADE_QUANTITY : self::MAX_TRADE_QUANTITY;
+        return $this->code !== 'IQD';
     }
 
     /** The unit shown to people: the currency code, or "g" for gold and silver. */

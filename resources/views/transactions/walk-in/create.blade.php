@@ -8,6 +8,7 @@
     <x-card class="max-w-2xl">
         <form method="POST" action="{{ route('transactions.walk-in.preview') }}" class="form-stack">
             @csrf
+            <x-exchange-buttons :assets="$assets" />
             <x-trade-type-field :label="__('What does the customer do?')" :selected="$tradeType" />
             <x-asset-quantity-fields :assets="$assets" :asset-id="$draft['asset_id'] ?? null" :quantity="$draft['quantity'] ?? null" />
             <div>
