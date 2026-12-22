@@ -102,9 +102,9 @@ class StaffTradeRequestController extends Controller
         $staff = Auth::guard('web')->user();
         abort_unless($staff instanceof User, 403);
 
-        $data = $request->validated();
+        $price = $request->storedPrice();
 
-        DB::transaction(function () use ($tradeRequest, $staff, $data): void {
+        DB::transaction(function () use ($tradeRequest, $staff, $price): void {
             $lockedRequest = TradeRequest::query()
                 ->lockForUpdate()
                 ->findOrFail($tradeRequest->id);
@@ -115,11 +115,11 @@ class StaffTradeRequestController extends Controller
                 ]);
             }
 
-            $total = $this->transactionRecorder->total($lockedRequest->quantity, $data['bazaar_price']);
+            $total = $this->transactionRecorder->total($lockedRequest->quantity, $price);
 
             $timestamp = now();
             $lockedRequest->update([
-                'bazaar_price' => $data['bazaar_price'],
+                'bazaar_price' => $price,
                 'price_entered_by' => $staff->id,
                 'price_sent_at' => $timestamp,
                 'status' => TradeRequestStatus::PriceSent,
@@ -129,7 +129,7 @@ class StaffTradeRequestController extends Controller
             $asset = $lockedRequest->asset;
             $counterAsset = $lockedRequest->counterAsset;
             $messageText = StoredText::make(
-                fn (): string => ChatMessage::priceText($data['bazaar_price'], $total, $lockedRequest->quantity, $asset, $counterAsset),
+                fn (): string => ChatMessage::priceText($price, $total, $lockedRequest->quantity, $asset, $counterAsset),
             );
 
             $message = new ChatMessage([
@@ -145,8 +145,8 @@ class StaffTradeRequestController extends Controller
                 $staff,
                 AuditAction::PriceSent,
                 $lockedRequest,
-                StoredText::make(fn (): string => 'Bazaar price '.AmountFormatter::amount($data['bazaar_price'], $counterAsset)
-                    .' per 1 '.$asset->unitLabel().'; total '.AmountFormatter::amount($total, $counterAsset).'.'),
+                StoredText::make(fn (): string => 'Bazaar price '.AmountFormatter::amount(AmountFormatter::shownPrice($price, $asset), $counterAsset)
+                    .' per 1 '.AmountFormatter::priceUnitInWords($asset).'; total '.AmountFormatter::amount($total, $counterAsset).'.'),
             );
         });
 

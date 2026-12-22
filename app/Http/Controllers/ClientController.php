@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\AuditAction;
 use App\Enums\ClientStatus;
+use App\Http\Requests\AccountIndexRequest;
 use App\Http\Requests\ClientBalanceStoreRequest;
 use App\Http\Requests\ClientStoreRequest;
 use App\Http\Requests\ClientUpdateRequest;
@@ -12,10 +13,11 @@ use App\Models\Client;
 use App\Models\ClientBalance;
 use App\Models\User;
 use App\Services\AuditLogger;
+use App\Support\AmountFormatter;
+use App\Support\StoredText;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -24,7 +26,7 @@ class ClientController extends Controller
 {
     public function __construct(private readonly AuditLogger $auditLogger) {}
 
-    public function index(Request $request): View
+    public function index(AccountIndexRequest $request): View
     {
         $clients = Client::query()
             ->when($request->filled('search'), function (Builder $query) use ($request): void {
@@ -110,11 +112,12 @@ class ClientController extends Controller
     public function addBalance(ClientBalanceStoreRequest $request, Client $client): RedirectResponse
     {
         $data = $request->validated();
+        $amount = $request->storedAmount();
         $asset = Asset::query()->findOrFail($data['asset_id']);
         $staff = Auth::guard('web')->user();
         abort_unless($staff instanceof User, 403);
 
-        $balance = DB::transaction(function () use ($client, $asset, $data, $staff): ClientBalance {
+        $balance = DB::transaction(function () use ($client, $asset, $data, $amount, $staff): ClientBalance {
             $lockedClient = Client::query()->lockForUpdate()->findOrFail($client->id);
 
             if ($lockedClient->status !== ClientStatus::Active) {
@@ -137,10 +140,13 @@ class ClientController extends Controller
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            $balance->increment('amount', $data['amount'], ['updated_at' => $timestamp]);
+            $balance->increment('amount', $amount, ['updated_at' => $timestamp]);
             $balance->refresh();
 
-            $details = 'Added '.$data['amount'].' '.$asset->code.' to '.$lockedClient->full_name;
+            $shownAmount = $asset->isGold()
+                ? StoredText::make(fn (): string => AmountFormatter::amount($amount, $asset))
+                : $amount;
+            $details = 'Added '.$shownAmount.' '.$asset->code.' to '.$lockedClient->full_name;
             if (filled($data['note'] ?? null)) {
                 $details .= '. Note: '.$data['note'];
             }

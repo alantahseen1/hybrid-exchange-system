@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\AddSecurityHeaders;
 use App\Http\Middleware\EnsureAccountIsActive;
 use App\Http\Middleware\EnsureStaffRole;
 use App\Http\Middleware\SetLocale;
@@ -16,7 +17,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->web(append: [SetLocale::class, EnsureAccountIsActive::class]);
+        // Before everything else, so that error pages have the right language too. The language is not a secret.
+        $middleware->prepend([AddSecurityHeaders::class, SetLocale::class]);
+        $middleware->encryptCookies(except: [SetLocale::COOKIE]);
+        $middleware->web(append: [EnsureAccountIsActive::class]);
 
         $middleware->alias([
             'account.active' => EnsureAccountIsActive::class,

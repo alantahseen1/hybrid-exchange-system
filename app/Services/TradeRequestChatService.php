@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\TradeRequestStatus;
 use App\Models\ChatMessage;
 use App\Models\TradeRequest;
+use App\Support\LocalTime;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -66,7 +67,7 @@ class TradeRequestChatService
             'sender_type' => $message->sender_type->value,
             'message_text' => $message->textFor($tradeRequest),
             'is_price_message' => $message->is_price_message,
-            'sent_at' => $message->sent_at->toISOString(),
+            'sent_at' => LocalTime::format($message->sent_at),
         ];
     }
 }

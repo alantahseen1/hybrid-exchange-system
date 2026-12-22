@@ -13,6 +13,7 @@ use App\Models\Client;
 use App\Models\Role;
 use App\Models\TradeRequest;
 use App\Models\User;
+use App\Support\LocalTime;
 use Database\Seeders\AssetSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -46,7 +47,7 @@ class TradeRequestPhase6Test extends TestCase
             ->assertSee('Send the bazaar price');
 
         $this->post(route('trade-requests.price.store', $request), [
-            'bazaar_price' => '1455.0000',
+            'bazaar_price' => '7275.000',
         ])
             ->assertRedirect(route('trade-requests.show', $request));
 
@@ -60,14 +61,14 @@ class TradeRequestPhase6Test extends TestCase
         $message = ChatMessage::query()->firstOrFail();
         $this->assertTrue($message->is_price_message);
         $this->assertSame(
-            'The bazaar price now is 1,455 IQD per 1 g. Total for 10 g: 14,550 IQD.',
+            'The bazaar price now is 7,275 IQD per 1 mithqal (5 g). Total for 2 mithqal (10 g): 14,550 IQD.',
             $message->message_text,
         );
 
         $audit = AuditLog::query()->where('action', AuditAction::PriceSent)->firstOrFail();
         $this->assertSame($staff->id, $audit->actor_id);
         $this->assertSame($request->id, $audit->entity_id);
-        $this->assertStringContainsString('1,455 IQD', $audit->details);
+        $this->assertStringContainsString('7,275 IQD', $audit->details);
         $this->assertStringContainsString('14,550 IQD', $audit->details);
 
         $this->get(route('trade-requests.show', $request))
@@ -89,7 +90,7 @@ class TradeRequestPhase6Test extends TestCase
         $this->actingAs($staff, 'web');
 
         $this->post(route('trade-requests.price.store', $request), [
-            'bazaar_price' => '1455',
+            'bazaar_price' => '7275',
         ])
             ->assertRedirect();
 
@@ -117,7 +118,7 @@ class TradeRequestPhase6Test extends TestCase
 
         $this->actingAs($staff, 'web');
 
-        foreach (['0', '-1', '1.23456', '1000000000.0001'] as $price) {
+        foreach (['0', '-1', '1.2345', '1000000000.0001'] as $price) {
             $this->from(route('trade-requests.show', $request))
                 ->post(route('trade-requests.price.store', $request), [
                     'bazaar_price' => $price,
@@ -134,7 +135,7 @@ class TradeRequestPhase6Test extends TestCase
         $request = $this->createRequest(Client::factory()->create(), ['quantity' => '0.0001']);
 
         $this->actingAs($this->createStaff('Employee'), 'web')
-            ->post(route('trade-requests.price.store', $request), ['bazaar_price' => '0.0001'])
+            ->post(route('trade-requests.price.store', $request), ['bazaar_price' => '0.001'])
             ->assertSessionHasErrors('total');
 
         $this->assertSame(TradeRequestStatus::New, $request->refresh()->status);
@@ -190,7 +191,7 @@ class TradeRequestPhase6Test extends TestCase
             ->get(route('trade-requests.show', $accepted))
             ->assertOk()
             ->assertSee('Accepted')
-            ->assertSee($accepted->decision_at->format('Y-m-d H:i'))
+            ->assertSee(LocalTime::format($accepted->decision_at))
             ->assertSee('14,550');
     }
 

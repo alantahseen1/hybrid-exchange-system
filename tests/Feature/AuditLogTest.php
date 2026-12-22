@@ -112,8 +112,8 @@ class AuditLogTest extends TestCase
         // The same id as the employee, to prove that staff and clients are not mixed.
         $client = Client::factory()->create(['id' => $employee->id, 'full_name' => 'Karwan Client']);
 
-        $old = $this->log($employee, AuditAction::ClientCreated, $client, at: '2026-01-10 23:59:59');
-        $middle = $this->log($client, AuditAction::RequestSent, $client, at: '2026-01-11 00:00:00');
+        $old = $this->log($employee, AuditAction::ClientCreated, $client, at: '2026-01-10 20:59:59');
+        $middle = $this->log($client, AuditAction::RequestSent, $client, at: '2026-01-10 21:00:00');
         $new = $this->log($this->owner, AuditAction::ClientCreated, $client, at: '2026-01-12 12:00:00');
 
         $this->actingAs($this->owner, 'web');

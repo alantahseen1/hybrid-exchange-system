@@ -30,7 +30,43 @@ class ReferencePriceResolver
             return $officePrice['price'];
         }
 
-        $prices = $this->latestPrices([$asset, $counterAsset]);
+        return $this->crossPrice($asset, $counterAsset, $this->latestPrices([$asset, $counterAsset]));
+    }
+
+    /**
+     * The reference prices of every possible request, for the approximate total on the request form.
+     *
+     * @param  iterable<Asset>  $assets
+     * @param  iterable<Asset>  $counterAssets
+     * @return array<int, array<int, array{buy: string|null, sell: string|null}>> asset id, then counter asset id
+     */
+    public function forEveryTrade(iterable $assets, iterable $counterAssets): array
+    {
+        $latestPrices = $this->latestPrices($assets);
+        $prices = [];
+
+        foreach ($assets as $asset) {
+            foreach ($counterAssets as $counterAsset) {
+                if (! $asset->canBeTraded() || $asset->is($counterAsset)) {
+                    continue;
+                }
+
+                foreach (TradeType::cases() as $tradeType) {
+                    $prices[$asset->id][$counterAsset->id][$tradeType->value] =
+                        $this->officeDollarPrices->suggestion($tradeType, $asset, $counterAsset)['price']
+                        ?? $this->crossPrice($asset, $counterAsset, $latestPrices);
+                }
+            }
+        }
+
+        return $prices;
+    }
+
+    /**
+     * @param  array<string, array{price: string, updated_at: Carbon}>  $prices
+     */
+    private function crossPrice(Asset $asset, Asset $counterAsset, array $prices): ?string
+    {
         $assetPrice = $asset->code === 'IQD' ? '1' : ($prices[$asset->code]['price'] ?? null);
         $counterPrice = $counterAsset->code === 'IQD' ? '1' : ($prices[$counterAsset->code]['price'] ?? null);
 

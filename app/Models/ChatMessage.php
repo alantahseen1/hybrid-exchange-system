@@ -64,8 +64,8 @@ class ChatMessage extends Model
     public static function priceText(string $price, string $total, string $quantity, Asset $asset, Asset $counterAsset): string
     {
         return __('The bazaar price now is :price per 1 :unit. Total for :quantity: :total.', [
-            'price' => AmountFormatter::amount($price, $counterAsset),
-            'unit' => $asset->unitLabel(),
+            'price' => AmountFormatter::amount(AmountFormatter::shownPrice($price, $asset), $counterAsset),
+            'unit' => AmountFormatter::priceUnitInWords($asset),
             'quantity' => AmountFormatter::amount($quantity, $asset),
             'total' => AmountFormatter::amount($total, $counterAsset),
         ]);

@@ -46,7 +46,7 @@ const SLOWEST = 30000;
         const time = document.createElement('time');
         time.dir = 'ltr';
         time.className = 'whitespace-nowrap';
-        time.textContent = message.sent_at.slice(0, 16).replace('T', ' ');
+        time.textContent = message.sent_at;
 
         const text = document.createElement('p');
         text.dir = 'auto';
@@ -158,10 +158,10 @@ const SLOWEST = 30000;
         });
 
         if (!response.ok) {
-            const data = await response.json();
+            // Only the texts of the form rules are in the language of the reader.
+            const data = response.status === 422 ? await response.json() : {};
             errorElement.textContent = data.errors?.message_text?.[0]
-                ?? data.message
-                ?? root.dataset.failedText;
+                ?? (response.status === 429 ? root.dataset.waitText : root.dataset.failedText);
             errorElement.classList.remove('hidden');
             return;
         }

@@ -4,10 +4,12 @@ namespace App\View\Components;
 
 use App\Enums\AssetType;
 use App\Enums\AssetUnit;
+use App\Enums\GoldUnit;
 use App\Models\Asset;
 use App\Services\OfficeDollarPrices;
 use App\Services\ReferencePriceResolver;
 use App\Support\AmountFormatter;
+use App\Support\LocalTime;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -20,7 +22,6 @@ class ReferencePrices extends Component
     private const string CACHE_KEY = 'shown-prices-per-100:';
 
     /** The local market prices gold by the mithqal. Prices are saved for one gram. */
-    private const string MITHQAL_GRAMS = '5';
 
     /**
      * One row for each asset. The dollar has two amounts when the office has saved its prices.
@@ -85,7 +86,7 @@ class ReferencePrices extends Component
                 ->all(),
             'internet_dollar' => $internetDollar === null ? null : [
                 'price' => $this->hundredDollars($internetDollar->price),
-                'updated_at' => $internetDollar->fetched_at->format('Y-m-d H:i:s'),
+                'updated_at' => LocalTime::format($internetDollar->fetched_at, 'Y-m-d H:i:s'),
             ],
         ];
     }
@@ -103,8 +104,8 @@ class ReferencePrices extends Component
         [$amounts, $note, $unit] = match (true) {
             $asset->asset_type === AssetType::Gold => [
                 [[
-                    'price' => $this->dinars(bcmul($latest['price'], self::MITHQAL_GRAMS, 4)),
-                    'label' => __('per mithqal (:grams g)', ['grams' => self::MITHQAL_GRAMS]),
+                    'price' => $this->dinars(bcmul($latest['price'], GoldUnit::MITHQAL_GRAMS, 4)),
+                    'label' => __('per mithqal (:grams g)', ['grams' => GoldUnit::MITHQAL_GRAMS]),
                 ]],
                 __(':price per gram', ['price' => $price]),
                 null,
@@ -127,7 +128,7 @@ class ReferencePrices extends Component
             'is_metal' => $asset->asset_type !== AssetType::Currency,
             'amounts' => $amounts,
             'note' => $note,
-            'updated_at' => $latest['updated_at']->format('Y-m-d H:i:s'),
+            'updated_at' => LocalTime::format($latest['updated_at'], 'Y-m-d H:i:s'),
         ];
     }
 

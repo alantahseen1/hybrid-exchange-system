@@ -16,7 +16,15 @@ class WalkInTradeStoreRequest extends TradeRequestStoreRequest
     {
         return [
             ...parent::rules(),
-            'agreed_price' => BazaarPriceStoreRequest::PRICE_RULES,
+            'agreed_price' => BazaarPriceStoreRequest::priceRules($this->goldUnit()),
         ];
+    }
+
+    /** The agreed price as it is saved. For gold, it is typed for the same unit as the quantity. */
+    public function storedPrice(): string
+    {
+        $price = (string) $this->validated('agreed_price');
+
+        return $this->goldUnit()?->toPricePerGram($price) ?? $price;
     }
 }

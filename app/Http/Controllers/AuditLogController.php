@@ -7,9 +7,9 @@ use App\Http\Requests\AuditLogIndexRequest;
 use App\Models\AuditLog;
 use App\Models\Client;
 use App\Models\User;
+use App\Support\LocalTime;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Carbon;
 
 /**
  * Read-only: audit logs are written by AuditLogger and are never changed.
@@ -40,10 +40,10 @@ class AuditLogController extends Controller
                 $query->where('action', $action);
             })
             ->when($data['date_from'] ?? null, function (Builder $query, string $date): void {
-                $query->where('created_at', '>=', Carbon::parse($date)->startOfDay());
+                $query->where('created_at', '>=', LocalTime::startOfDay($date));
             })
             ->when($data['date_to'] ?? null, function (Builder $query, string $date): void {
-                $query->where('created_at', '<', Carbon::parse($date)->addDay()->startOfDay());
+                $query->where('created_at', '<', LocalTime::endOfDay($date));
             })
             // Rows are only ever added, so the newest id is the newest event.
             ->latest('id')

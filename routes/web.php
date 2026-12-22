@@ -88,6 +88,7 @@ Route::middleware(['auth:web', 'account.active:web'])->group(function () {
             Route::post('/{tradeRequest}/complete', 'complete')->name('complete');
             Route::post('/{tradeRequest}/cancel', 'cancel')->name('cancel');
             Route::post('/{tradeRequest}/messages', [StaffTradeRequestChatController::class, 'store'])
+                ->middleware('throttle:chat')
                 ->name('messages.store');
             Route::get('/{tradeRequest}/messages', [StaffTradeRequestChatController::class, 'poll'])
                 ->name('messages.poll');
@@ -119,12 +120,13 @@ Route::middleware(['auth:client', 'account.active:client'])
     ->group(function () {
         Route::get('/', 'index')->name('index');
         Route::get('/create', 'create')->name('create');
-        Route::post('/', 'store')->name('store');
+        Route::post('/', 'store')->middleware('throttle:trade-requests')->name('store');
         Route::get('/{tradeRequest}', 'show')->name('show');
         Route::post('/{tradeRequest}/accept', 'accept')->name('accept');
         Route::post('/{tradeRequest}/reject', 'reject')->name('reject');
         Route::post('/{tradeRequest}/cancel', 'cancel')->name('cancel');
         Route::post('/{tradeRequest}/messages', [ClientTradeRequestChatController::class, 'store'])
+            ->middleware('throttle:chat')
             ->name('messages.store');
         Route::get('/{tradeRequest}/messages', [ClientTradeRequestChatController::class, 'poll'])
             ->name('messages.poll');

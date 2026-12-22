@@ -10,7 +10,7 @@
             @csrf
             <x-exchange-buttons :assets="$assets" />
             <x-trade-type-field :label="__('What does the customer do?')" :selected="$tradeType" />
-            <x-asset-quantity-fields :assets="$assets" :asset-id="$draft['asset_id'] ?? null" :quantity="$draft['quantity'] ?? null" />
+            <x-asset-quantity-fields :assets="$assets" :asset-id="$draft['asset_id'] ?? null" :quantity="$draft['quantity'] ?? null" :unit="$draft['quantity_unit'] ?? null" />
             <div>
                 <x-input-label for="counter_asset_id" :value="__('Counter asset (paid in)')" />
                 <select id="counter_asset_id" name="counter_asset_id" class="field mt-1.5 block w-full" required>
@@ -23,7 +23,10 @@
             </div>
             <div>
                 <x-input-label for="agreed_price" :value="__('Agreed price per unit (in the counter asset)')" />
-                <x-text-input id="agreed_price" name="agreed_price" type="number" inputmode="decimal" min="0.0001" max="1000000000" step="0.0001" class="mt-1.5 block w-full" :value="old('agreed_price', $draft['agreed_price'] ?? '')" required />
+                <div class="mt-1.5 flex items-center gap-3">
+                    <x-text-input id="agreed_price" name="agreed_price" type="number" inputmode="decimal" min="0.0001" max="1000000000" step="0.0001" class="block w-full min-w-0" :value="old('agreed_price', $draft['agreed_price'] ?? '')" required />
+                    <span data-price-unit class="whitespace-nowrap font-medium text-gray-600 empty:hidden"></span>
+                </div>
                 @if ($officePrices)
                     {{-- forms.js fills in the price for a dollar trade that is paid in dinars. --}}
                     <p
@@ -35,7 +38,7 @@
                         data-buy="{{ \App\Services\OfficeDollarPrices::inputValue($officePrices['sell']) }}"
                         data-sell="{{ \App\Services\OfficeDollarPrices::inputValue($officePrices['buy']) }}"
                     >
-                        {!! __('Office price saved at :time. You can change it.', ['time' => '<time dir="ltr" class="whitespace-nowrap">'.e($officePrices['saved_at']->format('Y-m-d H:i')).'</time>']) !!}
+                        {!! __('Office price saved at :time. You can change it.', ['time' => '<time dir="ltr" class="whitespace-nowrap">'.e(\App\Support\LocalTime::format($officePrices['saved_at'])).'</time>']) !!}
                     </p>
                 @endif
                 <x-input-error :messages="$errors->get('agreed_price')" class="mt-2" />

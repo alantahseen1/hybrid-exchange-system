@@ -40,21 +40,21 @@ class LanguageTest extends TestCase
 
         $this->from('/')->post(route('language.update', 'ckb'))
             ->assertRedirect('/')
-            ->assertCookie(SetLocale::COOKIE, 'ckb');
+            ->assertPlainCookie(SetLocale::COOKIE, 'ckb');
 
-        $this->withCookie(SetLocale::COOKIE, 'ckb')->get('/')
+        $this->withUnencryptedCookie(SetLocale::COOKIE, 'ckb')->get('/')
             ->assertSee('<html lang="ckb" dir="rtl">', false)
             ->assertSee('چوونەژوورەوەی مشتەری')
             ->assertSee('English')
             ->assertDontSee('Client login');
 
-        $this->withCookie(SetLocale::COOKIE, 'en')->get('/')->assertSee('Client login');
+        $this->withUnencryptedCookie(SetLocale::COOKIE, 'en')->get('/')->assertSee('Client login');
     }
 
     public function test_an_unknown_language_is_refused(): void
     {
         $this->post(route('language.update', 'xx'))->assertNotFound();
-        $this->withCookie(SetLocale::COOKIE, '../xx')->get('/')->assertOk()->assertSee('<html lang="en" dir="ltr">', false);
+        $this->withUnencryptedCookie(SetLocale::COOKIE, '../xx')->get('/')->assertOk()->assertSee('<html lang="en" dir="ltr">', false);
     }
 
     public function test_cached_prices_are_kept_apart_for_each_language(): void
@@ -62,10 +62,10 @@ class LanguageTest extends TestCase
         ExchangeRate::query()->create(['asset_id' => $this->asset('GOLD21K')->id, 'price' => '1000', 'fetched_at' => now()]);
 
         $this->get('/')->assertSee('Gold 21K')->assertSee('5,000 IQD');
-        $this->withCookie(SetLocale::COOKIE, 'ckb')->get('/')
+        $this->withUnencryptedCookie(SetLocale::COOKIE, 'ckb')->get('/')
             ->assertSee('زێڕی عەیار 21')->assertSee('5,000 دینار')->assertSee('بۆ یەک مسقاڵ (5 گرام)')
             ->assertDontSee('Gold 21K');
-        $this->withCookie(SetLocale::COOKIE, 'en')->get('/')->assertSee('Gold 21K');
+        $this->withUnencryptedCookie(SetLocale::COOKIE, 'en')->get('/')->assertSee('Gold 21K');
     }
 
     public function test_saved_texts_stay_in_english_and_the_price_message_follows_the_reader(): void
@@ -85,7 +85,7 @@ class LanguageTest extends TestCase
         $english = 'The bazaar price now is 1,684 IQD per 1 USD. Total for 100 USD: 168,400 IQD.';
         $kurdish = 'ئێستا نرخی بازاڕ بۆ 1 دۆلار بریتییە لە 1,684 دینار. کۆی گشتی بۆ 100 دۆلار دەکاتە 168,400 دینار.';
 
-        $this->actingAs($staff, 'web')->withCredentials()->withCookie(SetLocale::COOKIE, 'ckb');
+        $this->actingAs($staff, 'web')->withCredentials()->withUnencryptedCookie(SetLocale::COOKIE, 'ckb');
         $this->post(route('trade-requests.price.store', $request), ['bazaar_price' => '1684'])
             ->assertSessionHas('success', 'نرخی بازاڕ نێردرا.');
 
@@ -93,14 +93,14 @@ class LanguageTest extends TestCase
         $this->assertSame('Bazaar price 1,684 IQD per 1 USD; total 168,400 IQD.', AuditLog::query()->sole()->details);
         $this->get(route('trade-requests.show', $request))->assertOk()->assertSee($kurdish)->assertDontSee($english);
         $this->getJson(route('trade-requests.messages.poll', $request))->assertJsonPath('messages.0.message_text', $kurdish);
-        $this->withCookie(SetLocale::COOKIE, 'en')
+        $this->withUnencryptedCookie(SetLocale::COOKIE, 'en')
             ->getJson(route('trade-requests.messages.poll', $request))->assertJsonPath('messages.0.message_text', $english);
     }
 
     public function test_a_walk_in_trade_saved_in_kurdish_has_an_english_audit_text(): void
     {
         $staff = User::factory()->create(['role_id' => Role::query()->where('name', 'Employee')->firstOrFail()->id]);
-        $this->actingAs($staff, 'web')->withCredentials()->withCookie(SetLocale::COOKIE, 'ckb');
+        $this->actingAs($staff, 'web')->withCredentials()->withUnencryptedCookie(SetLocale::COOKIE, 'ckb');
 
         $confirm = $this->post(route('transactions.walk-in.preview'), [
             'trade_type' => 'sell', 'asset_id' => $this->asset('USD')->id, 'counter_asset_id' => $this->asset('IQD')->id,
@@ -119,7 +119,7 @@ class LanguageTest extends TestCase
     public function test_form_errors_and_login_errors_are_kurdish(): void
     {
         $client = Client::factory()->create();
-        $this->withCookie(SetLocale::COOKIE, 'ckb');
+        $this->withUnencryptedCookie(SetLocale::COOKIE, 'ckb');
 
         $this->post(route('client.login'), ['email' => $client->email, 'password' => 'wrong'])
             ->assertSessionHasErrors(['email' => 'ئیمەیڵ یان وشەی نهێنی هەڵەیە.']);

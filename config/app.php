@@ -67,6 +67,9 @@ return [
 
     'timezone' => 'UTC',
 
+    // The time that people see and type. The database always uses UTC.
+    'local_timezone' => 'Asia/Baghdad',
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration

@@ -15,19 +15,20 @@
                     </p>
                     <form method="POST" action="{{ route('trade-requests.price.store', $tradeRequest) }}" class="mt-4">
                         @csrf
+                        @php($priceStep = $tradeRequest->asset->isGold() ? '0.001' : '0.0001')
                         <x-input-label for="bazaar_price" :value="__('Bazaar price')" />
                         <div class="mt-1.5 flex items-center gap-3">
-                            <x-text-input id="bazaar_price" name="bazaar_price" type="number" inputmode="decimal" min="0.0001" max="1000000000" step="0.0001" class="block w-full min-w-0" :value="old('bazaar_price', $officePrice['price'] ?? '')" required />
-                            <span class="whitespace-nowrap font-medium text-gray-600">{{ $tradeRequest->counterAsset->unitLabel() }} / {{ $tradeRequest->asset->unitLabel() }}</span>
+                            <x-text-input id="bazaar_price" name="bazaar_price" type="number" inputmode="decimal" :min="$priceStep" max="1000000000" :step="$priceStep" class="block w-full min-w-0" :value="old('bazaar_price', $officePrice['price'] ?? '')" required />
+                            <span class="whitespace-nowrap font-medium text-gray-600">{{ $tradeRequest->counterAsset->unitLabel() }} / {{ AmountFormatter::priceUnit($tradeRequest->asset) }}</span>
                         </div>
                         @if ($officePrice)
-                            <p class="mt-2 text-sm text-gray-600">{!! __('Office price saved at :time. You can change it.', ['time' => '<time dir="ltr" class="whitespace-nowrap">'.e($officePrice['saved_at']->format('Y-m-d H:i')).'</time>']) !!}</p>
+                            <p class="mt-2 text-sm text-gray-600">{!! __('Office price saved at :time. You can change it.', ['time' => '<time dir="ltr" class="whitespace-nowrap">'.e(\App\Support\LocalTime::format($officePrice['saved_at'])).'</time>']) !!}</p>
                         @endif
                         <x-input-error :messages="$errors->get('bazaar_price')" class="mt-2" />
                         <div class="mt-4">
                             <p class="text-sm text-gray-600">
                                 {{ __('Total') }}:
-                                <output data-live-total data-price="bazaar_price" data-quantity="{{ $tradeRequest->quantity }}" data-unit="{{ $tradeRequest->counterAsset->unitLabel() }}" data-invalid="{{ __('The total is too small or too large. Check the quantity and the price.') }}" class="num text-base font-semibold text-gray-900">-</output>
+                                <output data-live-total data-price="bazaar_price" data-quantity="{{ $tradeRequest->quantity }}" data-price-for="{{ $tradeRequest->asset->isGold() ? \App\Enums\GoldUnit::MITHQAL_GRAMS : 1 }}" data-unit="{{ $tradeRequest->counterAsset->unitLabel() }}" data-invalid="{{ __('The total is too small or too large. Check the quantity and the price.') }}" class="num text-base font-semibold text-gray-900">-</output>
                             </p>
                         </div>
                         <x-primary-button class="mt-4">{{ __('Send price') }}</x-primary-button>

@@ -43,6 +43,11 @@ class Asset extends Model
         return $this->code !== 'IQD';
     }
 
+    public function isGold(): bool
+    {
+        return $this->asset_type === AssetType::Gold;
+    }
+
     /** The unit shown to people, in their language: the currency, or grams for gold and silver. */
     public function unitLabel(): string
     {

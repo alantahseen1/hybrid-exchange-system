@@ -75,7 +75,7 @@ class TransactionsTest extends TestCase
         $this->assertSame($transaction->id, $audit->entity_id);
         $this->assertSame($staff->id, $audit->actor_id);
         $this->assertSame(
-            'Request #'.$request->id.': buy 1.2345 g (Gold 21K) at 10.1111 IQD / g; total 12.4822 IQD.',
+            'Request #'.$request->id.': buy 0.2469 mithqal (1.2345 g) (Gold 21K) at 50.5555 IQD / mithqal; total 12.4822 IQD.',
             $audit->details,
         );
 
@@ -347,8 +347,8 @@ class TransactionsTest extends TestCase
         $staff = $this->createStaff();
         $azad = Client::factory()->create(['full_name' => 'Azad Test']);
         $narin = Client::factory()->create(['full_name' => 'Narin Test']);
-        $old = $this->createTransaction($staff, $azad, ['created_at' => '2026-01-10 23:59:59']);
-        $middle = $this->createTransaction($staff, $narin, ['created_at' => '2026-01-11 00:00:00', 'trade_type' => TradeType::Sell]);
+        $old = $this->createTransaction($staff, $azad, ['created_at' => '2026-01-10 20:59:59']);
+        $middle = $this->createTransaction($staff, $narin, ['created_at' => '2026-01-10 21:00:00', 'trade_type' => TradeType::Sell]);
         $new = $this->createTransaction($staff, null, ['created_at' => '2026-01-12 12:00:00']);
 
         $this->actingAs($staff, 'web');
@@ -417,7 +417,7 @@ class TransactionsTest extends TestCase
         $this->setBalance($client, 'IQD', '1500000.0000');
         $this->setBalance($client, 'USD', '1250.5000');
         $this->setBalance($client, 'GOLD21K', '10.0000');
-        $expected = ['Iraqi Dinar', '1,500,000 IQD', 'US Dollar', '1,250.5 USD', 'Gold 21K', '10 g'];
+        $expected = ['Iraqi Dinar', '1,500,000 IQD', 'US Dollar', '1,250.5 USD', 'Gold 21K', '2 mithqal (10 g)'];
 
         $page = $this->get(route('client.transactions.index'))->assertOk();
         Auth::guard('client')->logout();

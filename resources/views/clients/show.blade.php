@@ -36,16 +36,17 @@
                         <select id="asset_id" name="asset_id" class="field mt-1.5 block w-full" required>
                             <option value="">{{ __('Choose an asset') }}</option>
                             @foreach ($assets as $asset)
-                                <option value="{{ $asset->id }}" data-unit="{{ $asset->unitLabel() }}" @selected(old('asset_id') == $asset->id)>{{ __($asset->name) }} ({{ $asset->code }})</option>
+                                <option value="{{ $asset->id }}" data-unit="{{ $asset->unitLabel() }}" @if ($asset->isGold()) data-gold @endif @selected(old('asset_id') == $asset->id)>{{ __($asset->name) }} ({{ $asset->code }})</option>
                             @endforeach
                         </select>
                         <x-input-error :messages="$errors->get('asset_id')" class="mt-2" />
                     </div>
                     <div>
                         <x-input-label for="amount" :value="__('Amount')" />
-                        <x-text-input id="amount" name="amount" type="number" inputmode="decimal" min="0.0001" step="0.0001" class="mt-1.5 block w-full" :value="old('amount')" required />
+                        <x-text-input id="amount" name="amount" type="number" inputmode="decimal" min="0.0001" max="{{ \App\Http\Requests\ClientBalanceStoreRequest::MAX_AMOUNT }}" step="0.0001" class="mt-1.5 block w-full" :value="old('amount')" required />
                         <x-input-error :messages="$errors->get('amount')" class="mt-2" />
                     </div>
+                    <x-gold-unit-field class="sm:col-span-2" :shown="$assets->contains(fn ($asset) => $asset->isGold() && old('asset_id') == $asset->id)" />
                     <output for="amount asset_id" data-readable-amount class="num block !whitespace-normal text-2xl font-semibold text-brand-700 empty:hidden sm:col-span-2"></output>
                     <div class="sm:col-span-2">
                         <x-input-label for="note" :value="__('Note (optional)')" />

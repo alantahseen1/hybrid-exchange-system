@@ -12,6 +12,7 @@
     data-poll-url="{{ $pollUrl }}"
     data-send-url="{{ $sendUrl }}"
     data-empty-text="{{ __('Message text is required.') }}"
+    data-wait-text="{{ __('Too many messages. Please wait one minute.') }}"
     data-failed-text="{{ __('The message could not be sent.') }}"
 >
     <h2 class="border-b border-gray-200 p-5 text-base font-semibold text-gray-900">{{ __('Chat') }}</h2>

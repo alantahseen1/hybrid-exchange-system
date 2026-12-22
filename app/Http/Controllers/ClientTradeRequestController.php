@@ -16,6 +16,7 @@ use App\Services\AuditLogger;
 use App\Services\ReferencePriceResolver;
 use App\Support\AmountFormatter;
 use App\Support\DecimalNumber;
+use App\Support\StoredText;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
@@ -45,10 +46,22 @@ class ClientTradeRequestController extends Controller
 
     public function create(): View
     {
+        $client = Auth::guard('client')->user();
+        abort_unless($client instanceof Client, 403);
+
         $assets = Asset::query()->orderBy('name')->get();
         $counterAssets = $assets->where('asset_type', AssetType::Currency);
 
-        return view('client.trade-requests.create', compact('assets', 'counterAssets'));
+        $referencePrices = $this->referencePriceResolver->forEveryTrade($assets, $counterAssets);
+
+        // For the Max button. An asset without a balance row has a balance of zero.
+        $amounts = $client->balances()->pluck('amount', 'asset_id');
+        $balances = $assets->mapWithKeys(static fn (Asset $asset): array => [$asset->id => [
+            'amount' => (string) ($amounts[$asset->id] ?? '0'),
+            'text' => AmountFormatter::amount((string) ($amounts[$asset->id] ?? '0'), $asset),
+        ]]);
+
+        return view('client.trade-requests.create', compact('assets', 'counterAssets', 'referencePrices', 'balances'));
     }
 
     public function store(TradeRequestStoreRequest $request): RedirectResponse
@@ -57,10 +70,11 @@ class ClientTradeRequestController extends Controller
         abort_unless($client instanceof Client, 403);
 
         $data = $request->validated();
+        $quantity = $request->storedQuantity();
         $asset = Asset::query()->findOrFail($data['asset_id']);
         $counterAsset = Asset::query()->findOrFail($data['counter_asset_id']);
 
-        $tradeRequest = DB::transaction(function () use ($client, $asset, $counterAsset, $data): TradeRequest {
+        $tradeRequest = DB::transaction(function () use ($client, $asset, $counterAsset, $data, $quantity): TradeRequest {
             $tradeType = TradeType::from($data['trade_type']);
             $referencePrice = $this->referencePriceResolver->resolve($asset, $counterAsset, $tradeType);
 
@@ -75,13 +89,16 @@ class ClientTradeRequestController extends Controller
                 'trade_type' => $tradeType,
                 'asset_id' => $asset->id,
                 'counter_asset_id' => $counterAsset->id,
-                'quantity' => $data['quantity'],
+                'quantity' => $quantity,
                 'reference_price' => $referencePrice,
                 'client_decision' => ClientDecision::Pending,
                 'status' => TradeRequestStatus::New,
             ]);
 
-            $details = $tradeType->value.' '.$data['quantity'].' '.$asset->name
+            $shownQuantity = $asset->isGold()
+                ? StoredText::make(fn (): string => AmountFormatter::amount($quantity, $asset))
+                : $quantity;
+            $details = $tradeType->value.' '.$shownQuantity.' '.$asset->name
                 .($tradeType === TradeType::Buy ? ', pay in ' : ', receive in ')
                 .$counterAsset->code;
 

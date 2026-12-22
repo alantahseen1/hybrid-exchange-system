@@ -3,11 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Enums\AssetType;
+use App\Enums\GoldUnit;
 use App\Http\Requests\WalkInTradeStoreRequest;
 use App\Models\Asset;
 use App\Models\User;
 use App\Services\OfficeDollarPrices;
 use App\Services\TransactionRecorder;
+use App\Support\DecimalNumber;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -35,6 +37,12 @@ class WalkInTradeController extends Controller
         $draftToken = $request->query('draft');
         $draft = is_string($draftToken) ? $this->draft($draftToken) : null;
 
+        // The draft keeps the saved units. The form shows the numbers again as they were typed.
+        if ($draft !== null && $unit = GoldUnit::tryFrom($draft['quantity_unit'])) {
+            $draft['quantity'] = DecimalNumber::normalize($unit->fromGrams($draft['quantity']));
+            $draft['agreed_price'] = DecimalNumber::normalize($unit->fromPricePerGram($draft['agreed_price']));
+        }
+
         $officePrices = $this->officePrices->latest();
 
         return view('transactions.walk-in.create', compact('assets', 'counterAssets', 'draft', 'officePrices'));
@@ -42,8 +50,13 @@ class WalkInTradeController extends Controller
 
     public function preview(WalkInTradeStoreRequest $request): RedirectResponse
     {
-        $data = $request->validated();
-        $this->transactionRecorder->total((string) $data['quantity'], (string) $data['agreed_price']);
+        $data = [
+            ...$request->validated(),
+            'quantity' => $request->storedQuantity(),
+            'agreed_price' => $request->storedPrice(),
+            'quantity_unit' => $request->goldUnit()->value ?? '',
+        ];
+        $this->transactionRecorder->total($data['quantity'], $data['agreed_price']);
 
         $token = (string) Str::uuid();
         Cache::put($this->draftKey($token), array_map(strval(...), $data), now()->addHours(2));
@@ -109,7 +122,7 @@ class WalkInTradeController extends Controller
     }
 
     /**
-     * @return array{trade_type: string, asset_id: string, counter_asset_id: string, quantity: string, agreed_price: string}|null
+     * @return array{trade_type: string, asset_id: string, counter_asset_id: string, quantity: string, quantity_unit: string, agreed_price: string}|null
      */
     private function draft(string $token): ?array
     {

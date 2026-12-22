@@ -4,9 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\TransactionIndexRequest;
 use App\Models\Transaction;
+use App\Support\LocalTime;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Carbon;
 
 class StaffTransactionController extends Controller
 {
@@ -30,10 +30,10 @@ class StaffTransactionController extends Controller
                 $query->where('trade_type', $tradeType);
             })
             ->when($data['date_from'] ?? null, function (Builder $query, string $date): void {
-                $query->where('created_at', '>=', Carbon::parse($date)->startOfDay());
+                $query->where('created_at', '>=', LocalTime::startOfDay($date));
             })
             ->when($data['date_to'] ?? null, function (Builder $query, string $date): void {
-                $query->where('created_at', '<', Carbon::parse($date)->addDay()->startOfDay());
+                $query->where('created_at', '<', LocalTime::endOfDay($date));
             })
             ->latest()
             ->latest('id')

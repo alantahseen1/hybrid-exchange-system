@@ -81,7 +81,7 @@ class TradeRequestsTest extends TestCase
         $this->assertSame($client->id, $auditLog->actor_id);
         $this->assertSame(EntityType::TradeRequest, $auditLog->entity_type);
         $this->assertSame($buy->id, $auditLog->entity_id);
-        $this->assertStringContainsString('buy 10 Gold 21K, pay in IQD', $auditLog->details);
+        $this->assertStringContainsString('buy 2 mithqal (10 g) Gold 21K, pay in IQD', $auditLog->details);
     }
 
     public function test_client_request_validation_rejects_invalid_assets_quantities_and_missing_prices(): void

@@ -23,8 +23,8 @@ export const readable = (value) => {
     return scaled === null ? null : format(scaled);
 };
 
-/** Returns { text, valid }, or null when a number is missing or not complete. */
-export const total = (quantity, price) => {
+/** quantity x price, where the price is for priceFor units. Returns { text, valid }, or null when a number is missing or not complete. */
+export const total = (quantity, price, priceFor = '1') => {
     const left = parse(quantity);
     const right = parse(price);
 
@@ -32,7 +32,39 @@ export const total = (quantity, price) => {
         return null;
     }
 
-    const scaled = (left * right + SCALE / 2n) / SCALE;
+    const divisor = SCALE * BigInt(priceFor);
+    const scaled = (left * right + divisor / 2n) / divisor;
 
     return { text: format(scaled), valid: scaled > 0n && scaled <= MAX_TOTAL };
+};
+
+/** An approximate total for people, rounded to 0-4 decimals. Returns null when it cannot be calculated or is zero. */
+export const estimate = (quantity, price, unitsInQuantity, decimals) => {
+    const left = parse(quantity);
+    const right = parse(price);
+
+    if (left === null || right === null) {
+        return null;
+    }
+
+    // The product has 8 decimals.
+    const step = 10n ** BigInt(8 - decimals);
+    const rounded = ((left * right * BigInt(unitsInQuantity) + step / 2n) / step) * 10n ** BigInt(4 - decimals);
+
+    return rounded > 0n ? format(rounded) : null;
+};
+
+/**
+ * The largest quantity that a balance can pay for, rounded down so that its total is never more than the balance.
+ * Returns { text, isLimited }, or null when it is zero. It is limited when the largest quantity of one trade is reached.
+ */
+export const largestQuantity = (balance, price, unitsInQuantity, decimals, limit) => {
+    const step = 10n ** BigInt(4 - decimals);
+    const affordable = (parse(balance) * SCALE) / (parse(price) * BigInt(unitsInQuantity));
+    const rounded = (affordable / step) * step;
+    const largest = parse(limit);
+    const isLimited = rounded > largest;
+    const quantity = isLimited ? largest : rounded;
+
+    return quantity > 0n ? { text: format(quantity).replaceAll(',', ''), isLimited } : null;
 };
