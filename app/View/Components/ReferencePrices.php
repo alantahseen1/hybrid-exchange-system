@@ -21,8 +21,6 @@ class ReferencePrices extends Component
 {
     private const string CACHE_KEY = 'shown-prices-per-100:';
 
-    /** The local market prices gold by the mithqal. Prices are saved for one gram. */
-
     /**
      * One row for each asset. The dollar has two amounts when the office has saved its prices.
      *

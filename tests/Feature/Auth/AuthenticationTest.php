@@ -28,6 +28,12 @@ class AuthenticationTest extends TestCase
         $response->assertRedirect(route('dashboard'));
     }
 
+    public function test_the_guessed_staff_login_address_opens_the_staff_login(): void
+    {
+        $this->get('/staff/login')->assertRedirect('/login');
+        $this->followingRedirects()->get('/staff/login')->assertOk()->assertSee('action="'.route('login').'"', false);
+    }
+
     public function test_client_can_authenticate_using_the_client_login_screen(): void
     {
         $client = Client::factory()->create();

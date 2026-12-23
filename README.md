@@ -1,58 +1,157 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Hybrid Currency Exchange and Precious Metals Management System in Kurdistan
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A web system for exchange offices in the Kurdistan Region. It replaces paper ledgers: clients send trade requests online, the office confirms the real bazaar price, and every balance and step is recorded.
 
-## About Laravel
+Bachelor's graduation project, Software Engineering, Koya University.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## What it does
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **Clients** see their balances and transactions, send requests to buy or sell dollars, gold, and silver, and accept or reject the price of the office.
+- **Employees** send the bazaar price, chat with clients, complete trades, record walk-in trades, and add balances.
+- **The Office Owner** can also manage staff and read the audit log.
+- Reference prices come from two free internet services and are for display only.
+- The website is in English and Central Kurdish. Gold is counted in mithqal (5 g).
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Built with Laravel 13 (Blade), Tailwind CSS, Alpine.js, and MySQL.
 
-## Learning Laravel
+## What you need
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- PHP 8.3 or newer with the extensions `bcmath`, `intl`, `mbstring`, and `pdo_mysql`
+- Composer
+- Node.js 22 or newer
+- MySQL 8 (on Windows, [Laragon](https://laragon.org) has PHP and MySQL together)
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Install on your computer
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+1. Start MySQL. In Laragon, press **Start All**.
+2. Create an empty database with the name `hybrid_exchange`.
+3. Get the project and its packages:
 
-## Agentic Development
+   ```
+   git clone https://github.com/alantahseen1/hybrid-exchange-system.git
+   cd hybrid-exchange-system
+   composer install
+   npm install
+   ```
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+4. Create the settings file and its key:
 
-```bash
-composer require laravel/boost --dev
+   ```
+   php -r "copy('.env.example', '.env');"
+   php artisan key:generate
+   ```
 
-php artisan boost:install
+5. Open `.env` and check `DB_USERNAME` and `DB_PASSWORD`. For live gold and silver prices, write your key from realmarketapi.com in `REALMARKET_API_KEY`. Never share or commit this file.
+6. Create the tables and build the design files:
+
+   ```
+   php artisan migrate --seed
+   npm run build
+   ```
+
+7. Start the website:
+
+   ```
+   php artisan serve
+   ```
+
+Open http://127.0.0.1:8000. Test accounts, all with the password `password`:
+
+| Person | Login page | Email |
+|---|---|---|
+| Office Owner | /login | owner@example.com |
+| Employee | /login | employee@example.com |
+| Client | /client/login | client@example.com |
+
+While you change the design or JavaScript, keep `npm run dev` open in a second terminal.
+
+## Automatic prices
+
+This command fetches the prices once:
+
+```
+php artisan prices:fetch
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+To fetch them automatically, the Laravel scheduler must be running. On your computer, keep this open in its own terminal:
 
-## Contributing
+```
+php artisan schedule:work
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Prices are fetched every 15 minutes from Monday to Friday, and every 6 hours on weekends. If a fetch fails, the website shows the last saved price with its time, and the reason is in `storage/logs/laravel.log`.
 
-## Code of Conduct
+## Demo for a presentation
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```
+php artisan demo
+```
 
-## Security Vulnerabilities
+This opens http://localhost:8010 with two weeks of example trades. It uses its own database, `hybrid_exchange_demo`, so your real data is not touched. The accounts are the same three as above. To start again with fresh data:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```
+php artisan demo --reset
+```
 
-## License
+## Tests
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Create an empty database with the name `hybrid_exchange_test` once. Then run:
+
+```
+php artisan test
+```
+
+The tests empty that database. They refuse to run on a database whose name does not end in `_test`, and they never call the real price services.
+
+## Put it on a real server
+
+1. Follow the install steps, with these differences:
+   - Install only what the website needs: `composer install --no-dev --optimize-autoloader`
+   - Create the tables without test accounts: `php artisan migrate --force`
+2. Change these lines in `.env`:
+
+   ```
+   APP_ENV=production
+   APP_DEBUG=false
+   APP_URL=https://your-address
+   LOG_LEVEL=warning
+   SESSION_SECURE_COOKIE=true
+   ```
+
+   Use a MySQL user with a strong password, not `root`. `SESSION_SECURE_COOKIE=true` needs HTTPS, otherwise nobody can log in.
+3. Create the first account. The command asks for the name, email, and password:
+
+   ```
+   php artisan owner:create
+   ```
+
+4. Point the web server to the folder `public`, never to the project folder. Use HTTPS.
+5. Save the settings for speed. Repeat this after every change of `.env` or of the code:
+
+   ```
+   php artisan optimize
+   ```
+
+6. Run the scheduler every minute.
+   - Linux (cron): `* * * * * cd /path/to/project && php artisan schedule:run >> /dev/null 2>&1`
+   - Windows (Task Scheduler): run `php artisan schedule:run` in the project folder every minute.
+7. Back up the MySQL database every day.
+
+To update the website later:
+
+```
+php artisan down
+git pull
+composer install --no-dev --optimize-autoloader
+npm install
+npm run build
+php artisan migrate --force
+php artisan optimize
+php artisan up
+```
+
+## More documents
+
+- [Indexes and price services, explained with code](docs/indexing-and-api-report.md)
+- [Moving work from the server to the browser](docs/server-to-browser-report.md)
+- [The dollar rate](docs/dollar-rate-report.md)

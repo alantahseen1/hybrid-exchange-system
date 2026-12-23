@@ -18,6 +18,11 @@ class DatabaseSeeder extends Seeder
             AssetSeeder::class,
         ]);
 
+        // The test accounts have a known password, so a real website must never get them.
+        if (app()->isProduction()) {
+            return;
+        }
+
         $employeeRole = Role::where('name', 'Employee')->firstOrFail();
         $ownerRole = Role::where('name', 'Office Owner')->firstOrFail();
 

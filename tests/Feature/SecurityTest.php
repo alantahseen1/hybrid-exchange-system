@@ -77,6 +77,15 @@ class SecurityTest extends TestCase
         $this->get('/no-such-page', ['referer' => url('/login')])->assertSee('href="'.url('/login').'"', false);
     }
 
+    public function test_opening_a_form_address_directly_shows_the_error_page(): void
+    {
+        config(['app.debug' => false]);
+
+        foreach (['/logout', '/staff/1', '/language/ckb'] as $path) {
+            $this->get($path)->assertStatus(405)->assertSee('Page not found');
+        }
+    }
+
     public function test_an_unexpected_error_shows_no_technical_details(): void
     {
         config(['app.debug' => false]);

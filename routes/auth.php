@@ -6,6 +6,9 @@ use App\Http\Controllers\Auth\ConfirmablePasswordController;
 use App\Http\Controllers\Auth\PasswordController;
 use Illuminate\Support\Facades\Route;
 
+// People guess this address, because the clients have /client/login.
+Route::redirect('staff/login', '/login');
+
 Route::middleware('guest:web,client')->group(function () {
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
         ->name('login');
